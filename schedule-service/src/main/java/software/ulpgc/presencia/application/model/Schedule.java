@@ -4,6 +4,7 @@ import java.time.DayOfWeek;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public record Schedule(String scheduleId, String name, String organizationId, ScheduleType type, List<TimeSlot> slots, Set<DayOfWeek> days) {
 

@@ -11,7 +11,7 @@ public record DayAssignment(String assignmentId, String organizationId, String p
 
     @Override
     public boolean covers(LocalDate date) {
-        return date.equals(date);
+        return this.date.equals(date);
     }
 
     @Override
