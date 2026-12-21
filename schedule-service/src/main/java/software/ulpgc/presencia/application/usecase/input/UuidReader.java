@@ -13,13 +13,13 @@ final class UuidReader {
     }
 
     static Optional<String> from(UseCase.Input input, String key) {
-        String value = normalize(input.get(key));
+        return parse(input.get(key));
+    }
+
+    static Optional<String> parse(String raw) {
+        String value = raw == null ? null : raw.trim();
         return value != null && UUID_FORMAT.matcher(value).matches()
                 ? Optional.of(value)
                 : Optional.empty();
-    }
-
-    private static String normalize(String raw) {
-        return raw == null ? null : raw.trim();
     }
 }

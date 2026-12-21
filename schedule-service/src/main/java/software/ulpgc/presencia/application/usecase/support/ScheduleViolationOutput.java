@@ -1,6 +1,7 @@
 package software.ulpgc.presencia.application.usecase.support;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.domain.exception.AssigneeNotAMember;
 import software.ulpgc.presencia.application.domain.exception.AssignmentOverlap;
 import software.ulpgc.presencia.application.domain.exception.AssignmentTypeMismatch;
 import software.ulpgc.presencia.application.domain.exception.DuplicateScheduleName;
@@ -11,9 +12,19 @@ import software.ulpgc.presencia.application.domain.exception.ScheduleNotFound;
 import software.ulpgc.presencia.application.domain.exception.ScheduleRuleViolation;
 import software.ulpgc.presencia.application.domain.exception.ShiftNotInSchedule;
 
+import java.util.function.Supplier;
+
 public final class ScheduleViolationOutput {
 
     private ScheduleViolationOutput() {
+    }
+
+    public static UseCase.Output guard(Supplier<UseCase.Output> action) {
+        try {
+            return action.get();
+        } catch (ScheduleRuleViolation violation) {
+            return of(violation);
+        }
     }
 
     public static UseCase.Output of(ScheduleRuleViolation violation) {
@@ -24,6 +35,7 @@ public final class ScheduleViolationOutput {
         return switch (violation) {
             case NotAnAdmin e -> 403;
             case NotAMember e -> 403;
+            case AssigneeNotAMember e -> 404;
             case ScheduleNotFound e -> 404;
             case InvalidSlots e -> 400;
             case ShiftNotInSchedule e -> 400;

@@ -17,6 +17,10 @@ public record UseCaseOutput(int status, byte[] result) implements UseCase.Output
         return json(status, GSON.toJson(new ErrorBody(message)));
     }
 
+    public static UseCaseOutput body(int status, Object body) {
+        return json(status, GSON.toJson(body));
+    }
+
     public static UseCaseOutput list(int status, List<?> items) {
         return json(status, GSON.toJson(items));
     }

@@ -19,8 +19,13 @@ public class JavalinInput implements UseCase.Input {
     public String get(String key) {
         return switch (key) {
             case "callerId" -> context.header(PERSON_ID);
-            case "organizationId", "memberId" -> context.pathParamMap().get(key);
-            default -> context.formParam(key);
+            case "organizationId", "scheduleId", "personId" -> context.pathParamMap().get(key);
+            default -> formOrQuery(key);
         };
+    }
+
+    private String formOrQuery(String key) {
+        String form = context.formParam(key);
+        return form != null ? form : context.queryParam(key);
     }
 }
