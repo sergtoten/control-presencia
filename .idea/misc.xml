@@ -10,6 +10,7 @@
         <option value="$PROJECT_DIR$/login-service/pom.xml" />
         <option value="$PROJECT_DIR$/organization-service/pom.xml" />
         <option value="$PROJECT_DIR$/schedule-service/pom.xml" />
+        <option value="$PROJECT_DIR$/clock-service/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">
