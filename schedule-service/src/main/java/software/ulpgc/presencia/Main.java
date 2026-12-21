@@ -13,6 +13,8 @@ import software.ulpgc.presencia.application.ports.system.Clock;
 import software.ulpgc.presencia.application.usecase.AddExceptionUseCase;
 import software.ulpgc.presencia.application.usecase.AssignScheduleUseCase;
 import software.ulpgc.presencia.application.usecase.DefineScheduleUseCase;
+import software.ulpgc.presencia.application.usecase.DeleteAssignmentUseCase;
+import software.ulpgc.presencia.application.usecase.DeleteExceptionUseCase;
 import software.ulpgc.presencia.application.usecase.ExpectedSlotsUseCase;
 import software.ulpgc.presencia.application.usecase.ListAssignmentsUseCase;
 import software.ulpgc.presencia.application.usecase.ListSchedulesUseCase;
@@ -46,6 +48,8 @@ public class Main {
         UseCase listSchedules = new ListSchedulesUseCase(directory, schedules);
         UseCase assignSchedule = new AssignScheduleUseCase(clock, directory, schedules, assignments, events);
         UseCase addException = new AddExceptionUseCase(clock, directory, exceptions, events);
+        UseCase deleteAssignment = new DeleteAssignmentUseCase(clock, directory, assignments, events);
+        UseCase deleteException = new DeleteExceptionUseCase(clock, directory, exceptions, events);
         UseCase listAssignments = new ListAssignmentsUseCase(directory, assignments);
         UseCase expectedSlots = new ExpectedSlotsUseCase(directory, schedules, assignments, exceptions);
 
@@ -53,6 +57,8 @@ public class Main {
         config.routes.get("/organizations/{organizationId}/schedules", c -> execute(c, listSchedules));
         config.routes.post("/organizations/{organizationId}/schedules/{scheduleId}/assignments", c -> execute(c, assignSchedule));
         config.routes.post("/organizations/{organizationId}/exceptions", c -> execute(c, addException));
+        config.routes.delete("/organizations/{organizationId}/assignments/{assignmentId}", c -> execute(c, deleteAssignment));
+        config.routes.delete("/organizations/{organizationId}/exceptions/{exceptionId}", c -> execute(c, deleteException));
         config.routes.get("/organizations/{organizationId}/people/{personId}/assignments", c -> execute(c, listAssignments));
         config.routes.get("/organizations/{organizationId}/people/{personId}/expected-slots", c -> execute(c, expectedSlots));
     }

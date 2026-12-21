@@ -36,6 +36,8 @@
 (ninguno por ahora)
 
 ## Detectado en el código, pendiente de tu confirmación
+
+- **Borrados de `schedule-service` (21 dic 2026, Claude, pendiente de tu confirmación):** `DeleteAssignmentUseCase` y `DeleteExceptionUseCase` (solo `ADMIN`; 404 si el id no existe o es de otra organización; 200 con el id borrado), lectores `AssignmentIdReader`/`ExceptionIdReader`, excepciones `AssignmentNotFound`/`ExceptionNotFound`, eventos `AssignmentRemoved`/`ExceptionRemoved` (en `ScheduleEvent`, `EventJsonMapper` y lake) y rutas `DELETE /organizations/{organizationId}/assignments/{assignmentId}` y `.../exceptions/{exceptionId}`. 154 tests pasan (15 nuevos; sin test de otra organización en `DeleteException`). Probado en el compose real: 403, 200, 404, 400, tramos esperados vacíos tras borrar y los dos eventos en el lake. Límite: borrar es definitivo en la tabla; la traza queda solo en el lake. **Falta:** nginx.
 - **Esquema `auth` en MySQL + compose** (`users`, `credentials`, `sessions`, `organizations`, `memberships`; usuarios de BD `register`, `login`, `organization` con permisos mínimos): levantado y comprobado por mí (13 dic 2026); `register` lo usa correctamente. Pendiente de que lo confirmes como hecho.
 - **Límite conocido de `register-service`** (pendiente de preguntar al profesor): `MySqlUserStore` usa una sola conexión JDBC (como en chess); si MySQL se reinicia hay que reiniciar el servicio. Alternativa descartada por ahora: pool HikariCP (`com.zaxxer:HikariCP`).
 - Se mantiene `ANALYTICS_DB_PASSWORD` y el resto de decisiones de `03`.

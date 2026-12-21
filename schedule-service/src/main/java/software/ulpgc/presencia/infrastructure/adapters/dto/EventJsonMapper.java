@@ -1,6 +1,8 @@
 package software.ulpgc.presencia.infrastructure.adapters.dto;
 
+import software.ulpgc.presencia.application.model.event.AssignmentRemoved;
 import software.ulpgc.presencia.application.model.event.ExceptionAdded;
+import software.ulpgc.presencia.application.model.event.ExceptionRemoved;
 import software.ulpgc.presencia.application.model.event.ScheduleAssigned;
 import software.ulpgc.presencia.application.model.event.ScheduleDefined;
 import software.ulpgc.presencia.application.model.event.ScheduleEvent;
@@ -20,6 +22,8 @@ public final class EventJsonMapper {
             case ScheduleDefined e -> json(e, "ScheduleDefined", defined(e));
             case ScheduleAssigned e -> json(e, "ScheduleAssigned", assigned(e));
             case ExceptionAdded e -> json(e, "ExceptionAdded", added(e));
+            case AssignmentRemoved e -> json(e, "AssignmentRemoved", Map.of("assignmentId", e.assignmentId(), "assigneeId", e.assigneeId()));
+            case ExceptionRemoved e -> json(e, "ExceptionRemoved", removed(e));
         };
     }
 
@@ -47,6 +51,14 @@ public final class EventJsonMapper {
     }
 
     private static Map<String, String> added(ExceptionAdded event) {
+        Map<String, String> data = new LinkedHashMap<>();
+        data.put("exceptionId", event.exceptionId());
+        data.put("date", event.date().toString());
+        event.assigneeId().ifPresent(assignee -> data.put("assigneeId", assignee));
+        return data;
+    }
+
+    private static Map<String, String> removed(ExceptionRemoved event) {
         Map<String, String> data = new LinkedHashMap<>();
         data.put("exceptionId", event.exceptionId());
         data.put("date", event.date().toString());

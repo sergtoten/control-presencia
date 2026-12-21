@@ -2,7 +2,9 @@ package software.ulpgc.presencia.infrastructure.adapters.dto;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presencia.application.model.ScheduleType;
+import software.ulpgc.presencia.application.model.event.AssignmentRemoved;
 import software.ulpgc.presencia.application.model.event.ExceptionAdded;
+import software.ulpgc.presencia.application.model.event.ExceptionRemoved;
 import software.ulpgc.presencia.application.model.event.ScheduleAssigned;
 import software.ulpgc.presencia.application.model.event.ScheduleDefined;
 
@@ -56,6 +58,26 @@ class EventJsonMapperTest {
     @Test
     void leavesOutTheAssigneeForAnOrganizationWideException() {
         EventJson json = EventJsonMapper.from(new ExceptionAdded("e5", AT, "p1", "o1", "x1", Optional.empty(), LocalDate.of(2027, 1, 6)));
+        assertThat(json.data()).doesNotContainKey("assigneeId");
+    }
+
+    @Test
+    void mapsARemovedAssignment() {
+        EventJson json = EventJsonMapper.from(new AssignmentRemoved("e6", AT, "p1", "o1", "a1", "p2"));
+        assertThat(json.type()).isEqualTo("AssignmentRemoved");
+        assertThat(json.data()).isEqualTo(Map.of("assignmentId", "a1", "assigneeId", "p2"));
+    }
+
+    @Test
+    void mapsARemovedExceptionForAPerson() {
+        EventJson json = EventJsonMapper.from(new ExceptionRemoved("e7", AT, "p1", "o1", "x1", Optional.of("p2"), LocalDate.of(2027, 1, 6)));
+        assertThat(json.type()).isEqualTo("ExceptionRemoved");
+        assertThat(json.data()).isEqualTo(Map.of("exceptionId", "x1", "date", "2027-01-06", "assigneeId", "p2"));
+    }
+
+    @Test
+    void leavesOutTheAssigneeOfARemovedOrganizationWideException() {
+        EventJson json = EventJsonMapper.from(new ExceptionRemoved("e8", AT, "p1", "o1", "x1", Optional.empty(), LocalDate.of(2027, 1, 6)));
         assertThat(json.data()).doesNotContainKey("assigneeId");
     }
 }
