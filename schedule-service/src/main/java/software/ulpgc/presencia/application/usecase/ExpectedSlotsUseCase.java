@@ -27,8 +27,6 @@ import java.util.Optional;
 
 import static software.ulpgc.presencia.application.usecase.support.RequiredInput.field;
 
-// Orden de prioridad: excepción de la persona > excepción de toda la organización > horario asignado.
-// La excepción de toda la organización solo afecta a quien tiene una asignación ese día.
 public class ExpectedSlotsUseCase implements UseCase {
 
     private final MembershipDirectory directory;

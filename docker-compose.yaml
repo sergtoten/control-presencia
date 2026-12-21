@@ -74,6 +74,24 @@ services:
       mysql-db:
         condition: service_healthy
 
+  schedule-service:
+    build: ./schedule-service
+    environment:
+      DB_URL: jdbc:mysql://mysql-db:3306/${MYSQL_DATABASE}
+      DB_USER: schedule
+      DB_PASSWORD: ${SCHEDULE_DB_PASSWORD:?falta SCHEDULE_DB_PASSWORD en .env}
+      ORGANIZATION_URL: http://organization-service:8084
+      LOG_DIR: /logs
+      LAKE_DIR: /datalake
+    volumes:
+      - "./logs:/logs"
+      - datalake-data:/datalake
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      organization-service:
+        condition: service_started
+
 volumes:
   mysql_data:
   datalake-data:
