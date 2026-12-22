@@ -22,4 +22,8 @@ CREATE USER 'schedule'@'%' IDENTIFIED BY '${SCHEDULE_DB_PASSWORD}';
 GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.schedules TO 'schedule'@'%';
 GRANT SELECT, INSERT, DELETE ON ${MYSQL_DATABASE}.schedule_assignments TO 'schedule'@'%';
 GRANT SELECT, INSERT, DELETE ON ${MYSQL_DATABASE}.schedule_exceptions TO 'schedule'@'%';
+
+CREATE USER 'clock'@'%' IDENTIFIED BY '${CLOCK_DB_PASSWORD}';
+GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.punches TO 'clock'@'%';
+GRANT SELECT, INSERT, DELETE ON ${MYSQL_DATABASE}.clock_codes TO 'clock'@'%';
 SQL
