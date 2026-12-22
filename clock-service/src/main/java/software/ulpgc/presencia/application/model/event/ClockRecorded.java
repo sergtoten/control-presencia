@@ -7,6 +7,6 @@ import java.time.Instant;
 
 public record ClockRecorded(
         String eventId, Instant occurredAt, String personId, String organizationId,
-        String punchId, String punchedPersonId, ClockType type, ClockOrigin origin
+        String punchId, ClockType type, ClockOrigin origin
 ) implements ClockEvent {
 }

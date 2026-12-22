@@ -102,7 +102,7 @@ CREATE TABLE punches(
 CREATE TABLE clock_codes (
     organization_id     CHAR(36)    NOT NULL,
     code                CHAR(6)     NOT NULL,
-    expires_at          TIMESTAMP   NOT NULL,
+    expires_at          TIMESTAMP(3)   NOT NULL,
     PRIMARY KEY (organization_id, code),
     FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
 )
