@@ -35,10 +35,6 @@ public class ListPunchesUseCase implements UseCase {
         Optional<String> personId = PersonIdReader.from(input);
         Optional<LocalDate> from = DateReader.fromDate(input);
         Optional<LocalDate> to = DateReader.toDate(input);
-        return output(callerId, organizationId, personId, from, to);
-    }
-
-    private Output output(Optional<String> callerId, Optional<String> organizationId, Optional<String> personId, Optional<LocalDate> from, Optional<LocalDate> to) {
         return RequiredInput.check(callerId,
                 RequiredInput.field("organizationId", organizationId)
                 , RequiredInput.field("personId", personId)

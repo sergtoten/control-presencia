@@ -28,10 +28,6 @@ public class CurrentStatusUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
-        return output(callerId, organizationId, personId);
-    }
-
-    private Output output(Optional<String> callerId, Optional<String> organizationId, Optional<String> personId) {
         return RequiredInput.check(callerId,
                 RequiredInput.field("organizationId", organizationId)
                 , RequiredInput.field("personId", personId)

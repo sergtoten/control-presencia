@@ -52,6 +52,9 @@
 - **`login-service`, sesión fija de 24 h (15 dic 2026):** `Session.DURATION`; quitados `sessionDuration` de `LoginUseCase` y `SESSION_HOURS` de `Main` (lo hizo Claude para que compilara); tests ajustados (se eliminó `sessionExpiresAfterTheConfiguredDuration`). 43 tests pasan.
 - **`login-service`, helper `Sql` (16 dic 2026):** nueva clase `Sql` (paquete `persistence`) que envuelve `SQLException` en `RuntimeException`; la usan `MySqlUserDirectory`, `MySqlCredentialStore` y `MySqlSessionStore`. 43 tests pasan; consultas no ejecutadas de nuevo contra MySQL tras el cambio.
 
+## Avance del 23 dic (detectado, pendiente de confirmación)
+`clock-service`: serializers/deserializer, lectores, apoyo, los cuatro casos de uso, `Assembly` y `Main` (rutas `POST .../codes`, `POST .../punches`, `GET .../people/{personId}/status` y `.../punches?from=&to=`). `mvn package` correcto. `clock-service` añadido al compose (errores corregidos por Claude). **Probado por Claude de extremo a extremo** con el compose completo y volumen de MySQL nuevo: 201, 400, 401, 403 y 409 esperados, código caducado, estado, historial, eventos en el lake, permisos del usuario `clock` y fichajes conservados tras reiniciar el servicio. 30 tests escritos y en verde (cuatro casos de uso y rutas de `Main`, a petición del usuario; sin tests de reglas, lectores ni lake); para probar las rutas se extrajo `Main.routes`.
+
 ## Plan para el 23 dic 2026 (acordado al cerrar el 22)
 `clock-service` compila; hechos: modelo, reglas, puertos de persistencia y eventos, stores MySQL, publisher, listener del lake, mapper y generador de código.
 1. `;` tras `punches` y `clock_codes` en `01-schema.sql`; `CLOCK_DB_PASSWORD` y servicio `clock-service` en compose y `.env.example`.

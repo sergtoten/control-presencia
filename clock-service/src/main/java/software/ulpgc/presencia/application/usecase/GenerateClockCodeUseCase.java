@@ -2,12 +2,11 @@ package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.domain.rules.ClockAccessRules;
+import software.ulpgc.presencia.application.usecase.support.ClockEvents;
 import software.ulpgc.presencia.application.usecase.support.ClockViolationOutput;
 import software.ulpgc.presencia.application.usecase.support.CodeView;
 import software.ulpgc.presencia.application.usecase.support.RequiredInput;
 import software.ulpgc.presencia.application.model.ClockCode;
-import software.ulpgc.presencia.application.model.event.ClockCodeGenerated;
-import software.ulpgc.presencia.application.model.event.ClockEvent;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.ClockCodeStore;
@@ -18,7 +17,6 @@ import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
 import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public class GenerateClockCodeUseCase implements UseCase {
 
@@ -56,11 +54,8 @@ public class GenerateClockCodeUseCase implements UseCase {
 
     private Output saveAndRespond(ClockCode code, String callerId) {
         while (!store.save(code)) code = newCode(code.organizationId());
-        publisher.publish(clockCodeGenerated(code, callerId));
+        publisher.publish(ClockEvents.codeGenerated(clock.now(), callerId, code));
         return UseCaseOutput.body(201, CodeView.of(code));
     }
 
-    private ClockEvent clockCodeGenerated(ClockCode code, String callerId) {
-        return new ClockCodeGenerated(UUID.randomUUID().toString(), clock.now(), callerId, code.organizationId(), code.expiresAt());
-    }
 }
