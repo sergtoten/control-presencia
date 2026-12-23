@@ -63,6 +63,8 @@
 7. Tests (proponer lista antes) y prueba de extremo a extremo con Docker.
 Después: `employee`, `presence`.
 
+**Encargo del usuario (23 dic), tras terminar `clock-service` (su `Main` lo hace Claude):** revisar todos los microservicios y llevar el diseño de serializers/deserializers y el estilo de los casos de uso de `clock-service` (tal como quede) a los demás. Igual o parecido; no inventar un estilo nuevo. Sin pedir permiso antes; al terminar, pasar la lista de archivos tocados. Después, revisión y refactor conjuntos.
+
 ## Contexto
 - Proyecto extraordinario individual de IS2 (ULPGC), no kata. Enunciado en `02-enunciado.md`.
 - En `AssistApp` hay trabajos anteriores (`myProject/assistProject` con módulos `employee-*`, `building-*`, `tracking-service`, `register-store`; `portero`; `register`) que son **kata/entregas anteriores**. Pueden servir de referencia para la estructura, pero no se asume que se reutilicen: decidirlo explícitamente.
