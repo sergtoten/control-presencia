@@ -6,7 +6,6 @@ import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.model.Session;
 import software.ulpgc.presencia.application.model.event.LoggedOut;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,6 +78,6 @@ class LogoutUseCaseTest {
     }
 
     private static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 }

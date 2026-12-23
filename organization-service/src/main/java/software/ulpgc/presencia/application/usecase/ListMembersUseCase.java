@@ -1,19 +1,19 @@
 package software.ulpgc.presencia.application.usecase;
 
+import software.ulpgc.presencia.application.domain.rules.MembershipRules;
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.MemberView;
+import software.ulpgc.presencia.application.usecase.support.MembershipViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.model.Membership;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
-import software.ulpgc.presencia.application.usecase.suport.MemberView;
-import software.ulpgc.presencia.application.usecase.suport.MembershipViolationOutput;
-import software.ulpgc.presencia.application.usecase.suport.RequiredInput;
-import software.ulpgc.presencia.application.usecase.suport.UseCaseOutput;
 
 import java.util.List;
 import java.util.Optional;
 
-import static software.ulpgc.presencia.application.usecase.suport.RequiredInput.field;
 
 public class ListMembersUseCase implements UseCase {
 
@@ -27,16 +27,14 @@ public class ListMembersUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId, field("organization id", organizationId));
-        if (invalid.isPresent()) return invalid.get();
-
-        List<Membership> memberships = membershipStore.membersOf(organizationId.get());
-        return validateAndRespond(callerId.get(), memberships);
+        return RequiredInput.check(callerId, RequiredInput.field("organization id", organizationId))
+                .orElseGet(() -> MembershipViolationOutput.guard(() ->
+                        listMembers(callerId.get(), organizationId.get())));
     }
 
-    private Output validateAndRespond(String callerId, List<Membership> memberships) {
-        Optional<Output> violation = MembershipViolationOutput.check(memberships, rules -> rules.validateList(callerId));
-        if (violation.isPresent()) return violation.get();
-        return UseCaseOutput.list(200, memberships.stream().map(MemberView::of).toList());
+    private Output listMembers(String callerId, String organizationId) {
+        List<Membership> memberships = membershipStore.membersOf(organizationId);
+        new MembershipRules(memberships).validateList(callerId);
+        return UseCaseOutput.body(200, memberships.stream().map(MemberView::of).toList());
     }
 }

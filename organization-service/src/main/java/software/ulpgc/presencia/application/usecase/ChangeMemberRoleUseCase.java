@@ -1,9 +1,15 @@
 package software.ulpgc.presencia.application.usecase;
 
+import software.ulpgc.presencia.application.domain.rules.MembershipRules;
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.MemberRoleView;
+import software.ulpgc.presencia.application.usecase.support.MembershipLookup;
+import software.ulpgc.presencia.application.usecase.support.MembershipViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.OrganizationEvents;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.model.Membership;
 import software.ulpgc.presencia.application.model.Role;
-import software.ulpgc.presencia.application.model.event.MemberRoleChanged;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
 import software.ulpgc.presencia.application.ports.system.Clock;
@@ -11,16 +17,10 @@ import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.MemberIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
 import software.ulpgc.presencia.application.usecase.input.RoleReader;
-import software.ulpgc.presencia.application.usecase.suport.MembershipLookup;
-import software.ulpgc.presencia.application.usecase.suport.MembershipViolationOutput;
-import software.ulpgc.presencia.application.usecase.suport.RequiredInput;
-import software.ulpgc.presencia.application.usecase.suport.UseCaseOutput;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
-import static software.ulpgc.presencia.application.usecase.suport.RequiredInput.field;
 
 public class ChangeMemberRoleUseCase implements UseCase {
 
@@ -40,32 +40,26 @@ public class ChangeMemberRoleUseCase implements UseCase {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
         Optional<Role> newRole = RoleReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId,
-                field("organization id", organizationId), field("member id", memberId), field("role", newRole));
-        if (invalid.isPresent()) return invalid.get();
-
-        List<Membership> memberships = membershipStore.membersOf(organizationId.get());
-        Membership member = MembershipLookup.memberOrUnknown(memberships, memberId.get(), organizationId.get(), clock.now());
-        return validateAndSave(callerId.get(), memberships, member, newRole.get());
+        return RequiredInput.check(callerId,
+                        RequiredInput.field("organization id", organizationId),
+                        RequiredInput.field("member id", memberId),
+                        RequiredInput.field("role", newRole))
+                .orElseGet(() -> MembershipViolationOutput.guard(() ->
+                        changeRole(callerId.get(), organizationId.get(), memberId.get(), newRole.get())));
     }
 
-    private Output validateAndSave(String callerId, List<Membership> memberships, Membership member, Role newRole) {
-        Optional<Output> violation = MembershipViolationOutput.check(
-                memberships, rules -> rules.validateChangeRole(callerId, member, newRole));
-        if (violation.isPresent()) return violation.get();
-        if (member.role() == newRole) return UseCaseOutput.member(200, member);
+    private Output changeRole(String callerId, String organizationId, String memberId, Role newRole) {
+        List<Membership> memberships = membershipStore.membersOf(organizationId);
+        Membership member = MembershipLookup.memberOrUnknown(memberships, memberId, organizationId, clock.now());
+        new MembershipRules(memberships).validateChangeRole(callerId, member, newRole);
+        if (member.role() == newRole) return UseCaseOutput.body(200, MemberRoleView.of(member));
         return saveAndRespond(callerId, member, newRole);
     }
 
     private Output saveAndRespond(String callerId, Membership member, Role newRole) {
         Membership changed = member.changeRole(newRole);
         membershipStore.save(changed);
-        publisher.publish(memberRoleChanged(callerId, member, newRole));
-        return UseCaseOutput.member(200, changed);
-    }
-
-    private MemberRoleChanged memberRoleChanged(String callerId, Membership member, Role newRole) {
-        return new MemberRoleChanged(UUID.randomUUID().toString(), clock.now(), callerId,
-                member.organizationId(), member.personId(), member.role(), newRole);
+        publisher.publish(OrganizationEvents.roleChanged(clock.now(), callerId, member, newRole));
+        return UseCaseOutput.body(200, MemberRoleView.of(changed));
     }
 }

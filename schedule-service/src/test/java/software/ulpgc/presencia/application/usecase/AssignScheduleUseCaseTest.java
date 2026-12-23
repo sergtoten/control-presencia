@@ -19,7 +19,7 @@ class AssignScheduleUseCaseTest {
     private final InMemorySchedules schedules = new InMemorySchedules();
     private final InMemoryAssignments assignments = new InMemoryAssignments();
     private final Events events = new Events();
-    private final AssignScheduleUseCase useCase = new AssignScheduleUseCase(CLOCK, directory(), schedules, assignments, events);
+    private final AssignScheduleUseCase useCase = new AssignScheduleUseCase(CLOCK, directory(), schedules, assignments, events, new software.ulpgc.presencia.infrastructure.adapters.deserializer.AssignmentsJsonDeserializer());
     private final Schedule office = office();
     private final Schedule hospital = hospital();
 

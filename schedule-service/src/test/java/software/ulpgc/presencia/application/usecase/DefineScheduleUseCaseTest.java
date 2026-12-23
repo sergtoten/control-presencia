@@ -19,7 +19,8 @@ class DefineScheduleUseCaseTest {
 
     private final InMemorySchedules schedules = new InMemorySchedules();
     private final Events events = new Events();
-    private final DefineScheduleUseCase useCase = new DefineScheduleUseCase(CLOCK, directory(), schedules, events);
+    private final DefineScheduleUseCase useCase = new DefineScheduleUseCase(CLOCK, directory(), schedules, events,
+            new software.ulpgc.presencia.infrastructure.adapters.deserializer.DaysJsonDeserializer(), new software.ulpgc.presencia.infrastructure.adapters.deserializer.SlotsJsonDeserializer());
 
     private UseCase.Output define(String... overrides) {
         return useCase.execute(Inputs.with(OFFICE, overrides));

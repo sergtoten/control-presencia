@@ -1,4 +1,4 @@
-package software.ulpgc.presencia.application.usecase.suport;
+package software.ulpgc.presencia.application.usecase.support;
 
 import software.ulpgc.presencia.application.model.Membership;
 import software.ulpgc.presencia.application.model.Organization;

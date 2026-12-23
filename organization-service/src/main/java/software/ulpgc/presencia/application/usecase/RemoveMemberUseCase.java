@@ -1,24 +1,24 @@
 package software.ulpgc.presencia.application.usecase;
 
+import software.ulpgc.presencia.application.domain.rules.MembershipRules;
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.EmptyView;
+import software.ulpgc.presencia.application.usecase.support.MembershipLookup;
+import software.ulpgc.presencia.application.usecase.support.MembershipViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.OrganizationEvents;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.model.Membership;
-import software.ulpgc.presencia.application.model.event.MemberRemoved;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
 import software.ulpgc.presencia.application.ports.system.Clock;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.MemberIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
-import software.ulpgc.presencia.application.usecase.suport.MembershipLookup;
-import software.ulpgc.presencia.application.usecase.suport.MembershipViolationOutput;
-import software.ulpgc.presencia.application.usecase.suport.RequiredInput;
-import software.ulpgc.presencia.application.usecase.suport.UseCaseOutput;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
-import static software.ulpgc.presencia.application.usecase.suport.RequiredInput.field;
 
 public class RemoveMemberUseCase implements UseCase {
 
@@ -37,26 +37,23 @@ public class RemoveMemberUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId,
-                field("organization id", organizationId), field("member id", memberId));
-        if (invalid.isPresent()) return invalid.get();
-
-        List<Membership> memberships = membershipStore.membersOf(organizationId.get());
-        Membership member = MembershipLookup.memberOrUnknown(memberships, memberId.get(), organizationId.get(), clock.now());
-        return validateAndDelete(callerId.get(), memberships, member);
+        return RequiredInput.check(callerId,
+                        RequiredInput.field("organization id", organizationId),
+                        RequiredInput.field("member id", memberId))
+                .orElseGet(() -> MembershipViolationOutput.guard(() ->
+                        removeMember(callerId.get(), organizationId.get(), memberId.get())));
     }
 
-    private Output validateAndDelete(String callerId, List<Membership> memberships, Membership member) {
-        Optional<Output> violation = MembershipViolationOutput.check(
-                memberships, rules -> rules.validateRemove(callerId, member));
-        if (violation.isPresent()) return violation.get();
+    private Output removeMember(String callerId, String organizationId, String memberId) {
+        List<Membership> memberships = membershipStore.membersOf(organizationId);
+        Membership member = MembershipLookup.memberOrUnknown(memberships, memberId, organizationId, clock.now());
+        new MembershipRules(memberships).validateRemove(callerId, member);
         return deleteAndRespond(callerId, member);
     }
 
     private Output deleteAndRespond(String callerId, Membership member) {
         membershipStore.delete(member.personId(), member.organizationId());
-        publisher.publish(new MemberRemoved(UUID.randomUUID().toString(), clock.now(), callerId,
-                member.organizationId(), member.personId()));
-        return UseCaseOutput.json(200, "{}");
+        publisher.publish(OrganizationEvents.memberRemoved(clock.now(), callerId, member));
+        return UseCaseOutput.body(200, new EmptyView());
     }
 }

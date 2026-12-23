@@ -1,6 +1,6 @@
 package software.ulpgc.presencia.infrastructure.adapters.directory;
 
-import com.google.gson.Gson;
+import software.ulpgc.presencia.application.ports.Deserializer;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 
 import java.io.IOException;
@@ -16,19 +16,18 @@ public class HttpMembershipDirectory implements MembershipDirectory {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private final String baseUrl;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-    private final Gson gson = new Gson();
+    private final Deserializer<String> deserializer;
 
-    private record RoleBody(String role) {}
-
-    public HttpMembershipDirectory(String baseUrl) {
+    public HttpMembershipDirectory(String baseUrl, Deserializer<String> deserializer) {
         this.baseUrl = baseUrl;
+        this.deserializer = deserializer;
     }
 
     @Override
     public Optional<String> roleOf(String personId, String organizationId) {
         HttpResponse<String> response = get(baseUrl + "/internal/organizations/" + organizationId + "/members/" + personId + "/role");
         return switch (response.statusCode()) {
-            case 200 -> Optional.of(gson.fromJson(response.body(), RoleBody.class).role());
+            case 200 -> Optional.of(deserializer.deserialize(response.body()));
             case 404 -> Optional.empty();
             default -> throw new IllegalStateException("organization-service answered " + response.statusCode());
         };

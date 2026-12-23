@@ -8,7 +8,7 @@
 5. El usuario prefiere escribir el código él mismo y que se le revise; pide que se escriba cuando se atasca. Si dice "no necesito código", dar solo guía.
 6. **Tests: Claude puede escribirlos**, pero antes debe proponer la lista de casos para que el usuario descarte los que no vea necesarios.
 7. **Preguntar antes de cambios grandes** (varios archivos, mover paquetes, cambiar contratos o puertos).
-8. Los .md y `CLAUDE.md` son **solo de uso personal**: no se suben al repositorio público (excluir con `.git/info/exclude`).
+8. Los .md de `docs/` y `CLAUDE.md` **se suben** al repositorio público porque el profesor lo pide: sin credenciales, datos personales ni rutas personales.
 9. No hacer commits ni push salvo que el usuario lo pida. Mensajes de commit descriptivos.
 
 ## Arquitectura hexagonal (reglas)

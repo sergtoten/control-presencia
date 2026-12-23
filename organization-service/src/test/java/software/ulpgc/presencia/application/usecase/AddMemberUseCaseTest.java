@@ -7,7 +7,6 @@ import software.ulpgc.presencia.application.model.Role;
 import software.ulpgc.presencia.application.model.event.MemberAdded;
 import software.ulpgc.presencia.application.model.event.OrganizationEvent;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -173,6 +172,6 @@ class AddMemberUseCaseTest {
     }
 
     private static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 }

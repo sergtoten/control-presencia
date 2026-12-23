@@ -24,7 +24,7 @@ class DataLakeEventListenerTest {
 
     @Test
     void writesOneJsonLineInTheFileOfTheDay() throws IOException {
-        new DataLakeEventListener(lake.toFile()).on(event("e1", "2027-01-05T10:00:00Z"));
+        new DataLakeEventListener(lake.toFile(), new software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer()).on(event("e1", "2027-01-05T10:00:00Z"));
         List<String> lines = Files.readAllLines(lake.resolve("2027-01-05.jsonl"));
         assertThat(lines).singleElement().satisfies(line -> assertThat(line)
                 .contains("\"eventId\":\"e1\"").contains("\"source\":\"schedule-service\"")
@@ -33,7 +33,7 @@ class DataLakeEventListenerTest {
 
     @Test
     void appendsEventsOfTheSameDay() throws IOException {
-        DataLakeEventListener listener = new DataLakeEventListener(lake.toFile());
+        DataLakeEventListener listener = new DataLakeEventListener(lake.toFile(), new software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer());
         listener.on(event("e1", "2027-01-05T08:00:00Z"));
         listener.on(event("e2", "2027-01-05T23:00:00Z"));
         assertThat(Files.readAllLines(lake.resolve("2027-01-05.jsonl"))).hasSize(2);
@@ -41,7 +41,7 @@ class DataLakeEventListenerTest {
 
     @Test
     void usesADifferentFileForEachDay() {
-        DataLakeEventListener listener = new DataLakeEventListener(lake.toFile());
+        DataLakeEventListener listener = new DataLakeEventListener(lake.toFile(), new software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer());
         listener.on(event("e1", "2027-01-05T10:00:00Z"));
         listener.on(event("e2", "2027-01-06T10:00:00Z"));
         assertThat(lake.resolve("2027-01-05.jsonl")).exists();

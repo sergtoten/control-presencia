@@ -1,6 +1,10 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
+import software.ulpgc.presencia.application.usecase.support.ExpectedSlotsView;
 import software.ulpgc.presencia.application.domain.exception.ScheduleNotFound;
 import software.ulpgc.presencia.application.domain.rules.ExpectedSlotsRules;
 import software.ulpgc.presencia.application.domain.rules.ScheduleAccessRules;
@@ -16,16 +20,11 @@ import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.DateReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
 import software.ulpgc.presencia.application.usecase.input.PersonIdReader;
-import software.ulpgc.presencia.application.usecase.support.ExpectedSlotsView;
-import software.ulpgc.presencia.application.usecase.support.RequiredInput;
-import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
-import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static software.ulpgc.presencia.application.usecase.support.RequiredInput.field;
 
 public class ExpectedSlotsUseCase implements UseCase {
 
@@ -48,10 +47,12 @@ public class ExpectedSlotsUseCase implements UseCase {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
         Optional<LocalDate> date = DateReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId,
-                field("organizationId", organizationId), field("personId", personId), field("date", date));
-        return invalid.orElseGet(() -> ScheduleViolationOutput.guard(
-                () -> expected(callerId.get(), organizationId.get(), personId.get(), date.get())));
+        return RequiredInput.check(callerId,
+                        RequiredInput.field("organizationId", organizationId),
+                        RequiredInput.field("personId", personId),
+                        RequiredInput.field("date", date))
+                .orElseGet(() -> ScheduleViolationOutput.guard(() ->
+                        expected(callerId.get(), organizationId.get(), personId.get(), date.get())));
     }
 
     private Output expected(String callerId, String organizationId, String personId, LocalDate date) {

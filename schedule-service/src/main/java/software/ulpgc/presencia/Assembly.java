@@ -1,5 +1,9 @@
 package software.ulpgc.presencia;
 
+import software.ulpgc.presencia.infrastructure.adapters.deserializer.RoleJsonDeserializer;
+import software.ulpgc.presencia.infrastructure.adapters.JavalinOutput;
+import software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer;
+import software.ulpgc.presencia.infrastructure.adapters.serializer.ResponseSerializer;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleAssignmentStore;
@@ -33,12 +37,16 @@ final class Assembly {
     }
 
     static MembershipDirectory membershipDirectory(Settings settings) {
-        return new HttpMembershipDirectory(settings.organizationUrl());
+        return new HttpMembershipDirectory(settings.organizationUrl(), new RoleJsonDeserializer());
     }
 
     static EventPublisher eventPublisher(File lakeDir) {
         SimpleEventPublisher events = new SimpleEventPublisher();
-        events.subscribe(new DataLakeEventListener(new File(lakeDir, "schedule")));
+        events.subscribe(new DataLakeEventListener(new File(lakeDir, "schedule"), new EventJsonSerializer()));
         return events;
+    }
+
+    static JavalinOutput javalinOutput() {
+        return new JavalinOutput(new ResponseSerializer());
     }
 }

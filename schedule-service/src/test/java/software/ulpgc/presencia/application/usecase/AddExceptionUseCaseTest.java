@@ -17,7 +17,7 @@ class AddExceptionUseCaseTest {
 
     private final InMemoryExceptions exceptions = new InMemoryExceptions();
     private final Events events = new Events();
-    private final AddExceptionUseCase useCase = new AddExceptionUseCase(CLOCK, directory(), exceptions, events);
+    private final AddExceptionUseCase useCase = new AddExceptionUseCase(CLOCK, directory(), exceptions, events, new software.ulpgc.presencia.infrastructure.adapters.deserializer.SlotsJsonDeserializer());
 
     private UseCase.Output add(String... overrides) {
         return useCase.execute(Inputs.with(HOLIDAY, overrides));

@@ -14,7 +14,6 @@ import software.ulpgc.presencia.application.ports.persistence.ScheduleExceptionS
 import software.ulpgc.presencia.application.ports.persistence.ScheduleStore;
 import software.ulpgc.presencia.application.ports.system.Clock;
 
-import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -46,7 +45,7 @@ public final class Doubles {
     }
 
     public static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 
     public static TimeSlot slot(String start, String end) {

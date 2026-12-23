@@ -9,7 +9,6 @@ import software.ulpgc.presencia.application.model.event.OrganizationCreated;
 import software.ulpgc.presencia.application.model.event.OrganizationEvent;
 import software.ulpgc.presencia.application.ports.persistence.OrganizationStore;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -114,7 +113,7 @@ class CreateOrganizationUseCaseTest {
     }
 
     private static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 
     private static class InMemoryOrganizationStore implements OrganizationStore {

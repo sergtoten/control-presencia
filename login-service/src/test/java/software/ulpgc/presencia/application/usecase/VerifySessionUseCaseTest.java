@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.model.Session;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicReference;
@@ -72,6 +71,6 @@ class VerifySessionUseCaseTest {
     }
 
     private static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 }

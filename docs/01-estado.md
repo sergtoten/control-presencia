@@ -55,6 +55,34 @@
 ## Avance del 23 dic (detectado, pendiente de confirmación)
 `clock-service`: serializers/deserializer, lectores, apoyo, los cuatro casos de uso, `Assembly` y `Main` (rutas `POST .../codes`, `POST .../punches`, `GET .../people/{personId}/status` y `.../punches?from=&to=`). `mvn package` correcto. `clock-service` añadido al compose (errores corregidos por Claude). **Probado por Claude de extremo a extremo** con el compose completo y volumen de MySQL nuevo: 201, 400, 401, 403 y 409 esperados, código caducado, estado, historial, eventos en el lake, permisos del usuario `clock` y fichajes conservados tras reiniciar el servicio. 30 tests escritos y en verde (cuatro casos de uso y rutas de `Main`, a petición del usuario; sin tests de reglas, lectores ni lake); para probar las rutas se extrajo `Main.routes`.
 
+**Homogeneización (23 dic, Claude, pendiente de tu confirmación y revisión):** `register`, `login`, `organization` y `schedule` siguen ya el estilo de `clock`: `Output.body()` como objeto, puerto `Serializer` con `ResponseSerializer`/`EventJsonSerializer`, `JavalinOutput`, clase `*Events` en `usecase/support`, vistas en lugar de JSON concatenado y sin Gson en la capa de aplicación (en `schedule`, además, puerto `Deserializer` para `slots`, `days`, `assignments` y el rol). Carpeta `suport` renombrada a `support` en `organization`. Tests: register 42, login 43, organization 88, schedule 154, clock 30, todos en verde. Probado de extremo a extremo en Docker con un proyecto aparte (`-p cp-e2e`, borrado después).
+
+## Pendiente al parar (23 dic 2026)
+Quedan 20 días hasta la entrega (12 ene 2027).
+
+**Antes de seguir programando**
+1. Commit: nada de la homogeneización está en git. Hay tres clases vacías ya borradas del disco pero añadidas al índice (`StoredCredentials`, `SessionLoginEvent`, `DefineSchedule`): usar `git add -A` para que no entren en el commit.
+2. Reconstruir las imágenes (`docker compose up -d --build`). El último cambio de `login` (casos de uso y mensaje 400 por campo) pasa los tests pero no se ha probado en Docker.
+3. Confirmar qué pasa a "Hecho": `clock-service`, borrados de `schedule-service` y la homogeneización.
+
+**Backend**
+4. nginx con `auth_request` y `X-Person-Id` (hoy ningún servicio es accesible desde fuera de la red del compose).
+5. `employee-service`, `presence-service` (estado diario, retrasos, horas, incidencias) y `analytics-service` (marts MySQL).
+
+**Frontends** (mínimo tres, sin empezar)
+6. Fichaje (app Swing con código/QR), consulta y administración de horarios.
+
+**Entrega**
+7. Datos iniciales: tres horarios de ejemplo y personas ficticias.
+8. Contrato HTTP documentado, idea propia y README con capturas, verificación y límites; prueba desde un clon limpio.
+9. Tests que faltan: stores MySQL (ningún servicio), eventos y lectores de `organization`, reglas, lectores y lake de `clock`.
+
+**Preguntar al profesor**
+10. Qué entiende por "environment" y si Swing sustituye al fichaje web; eventos del observer y si los marts van en MySQL; cómo se registra un admin.
+
+**Al final del todo (decisión del usuario, 23 dic: hacerlo antes retrasaría el resto)**
+11. Revisión conjunta y refactor de los cambios de la homogeneización en `register`, `login`, `organization` y `schedule`. Apuntado para mirar: parámetros mal alineados en los constructores de `schedule` que reciben deserializadores; `SlotEntry`/`SlotJson` y `AssignmentEntry`/`AssignmentJson` tienen los mismos campos.
+
 ## Plan para el 23 dic 2026 (acordado al cerrar el 22)
 `clock-service` compila; hechos: modelo, reglas, puertos de persistencia y eventos, stores MySQL, publisher, listener del lake, mapper y generador de código.
 1. `;` tras `punches` y `clock_codes` en `01-schema.sql`; `CLOCK_DB_PASSWORD` y servicio `clock-service` en compose y `.env.example`.

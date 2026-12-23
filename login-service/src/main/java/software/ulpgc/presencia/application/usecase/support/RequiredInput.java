@@ -1,4 +1,4 @@
-package software.ulpgc.presencia.application.usecase.suport;
+package software.ulpgc.presencia.application.usecase.support;
 
 import software.ulpgc.presencia.application.UseCase;
 
@@ -17,8 +17,8 @@ public final class RequiredInput {
         return new Field(name, value);
     }
 
-    public static Optional<UseCase.Output> check(Optional<String> callerId, Field... fields) {
-        if (callerId.isEmpty()) return Optional.of(UseCaseOutput.unauthorized());
+    public static Optional<UseCase.Output> check(Optional<String> token, Field... fields) {
+        if (token.isEmpty()) return Optional.of(UseCaseOutput.unauthorized());
         return checkFields(fields);
     }
 

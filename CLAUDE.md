@@ -16,7 +16,7 @@ Pendiente de confirmar JDK y rutas. En chess-software: JDK 27 en `~/.jdks/openjd
 (`mvn` no está en el PATH):
 ```bash
 export JAVA_HOME="$HOME/.jdks/openjdk-27.0.1.0.3"
-MVN="/c/Users/casba/AppData/Local/Programs/IntelliJ IDEA/plugins/maven-plugin/lib/maven3/bin/mvn"
+MVN="$LOCALAPPDATA/Programs/IntelliJ IDEA/plugins/maven-plugin/lib/maven3/bin/mvn"
 "$MVN" -B -f <modulo>/pom.xml test
 ```
 Actualizar esta sección cuando exista el primer `pom.xml`.
@@ -53,7 +53,7 @@ Actualizar esta sección cuando exista el primer `pom.xml`.
 - Los fichajes son un registro **trazable y auditable**: solo se añaden; una corrección es un evento nuevo.
 
 ## Privacidad del repositorio
-`docs/` y `CLAUDE.md` son de uso personal: **nunca** añadirlos a git ni a commits (el repo es público).
+`docs/` y `CLAUDE.md` **sí se suben** al repositorio (lo pide el profesor). Como el repo es público, revisar que no lleven nada sensible.
 Sin datos personales reales (personas de prueba ficticias), credenciales ni rutas absolutas en el repo.
 
 ## Al terminar una tarea

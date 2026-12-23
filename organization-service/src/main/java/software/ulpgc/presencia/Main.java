@@ -17,6 +17,7 @@ import software.ulpgc.presencia.application.usecase.ListMembersUseCase;
 import software.ulpgc.presencia.application.usecase.ListMyOrganizationsUseCase;
 import software.ulpgc.presencia.application.usecase.RemoveMemberUseCase;
 import software.ulpgc.presencia.infrastructure.adapters.JavalinInput;
+import software.ulpgc.presencia.infrastructure.adapters.JavalinOutput;
 import software.ulpgc.presencia.infrastructure.adapters.system.SystemClock;
 
 import java.sql.SQLException;
@@ -49,19 +50,18 @@ public class Main {
         UseCase removeMember = new RemoveMemberUseCase(clock, memberships, events);
         UseCase getMemberRole = new GetMemberRoleUseCase(memberships);
 
-        config.routes.post("/organizations", c -> execute(c, createOrganization));
-        config.routes.get("/organizations", c -> execute(c, listMyOrganizations));
-        config.routes.get("/organizations/{organizationId}/members", c -> execute(c, listMembers));
-        config.routes.post("/organizations/{organizationId}/members", c -> execute(c, addMember));
-        config.routes.put("/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, changeMemberRole));
-        config.routes.delete("/organizations/{organizationId}/members/{memberId}", c -> execute(c, removeMember));
-        config.routes.get("/internal/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, getMemberRole));
+        JavalinOutput output = Assembly.javalinOutput();
+
+        config.routes.post("/organizations", c -> execute(c, createOrganization, output));
+        config.routes.get("/organizations", c -> execute(c, listMyOrganizations, output));
+        config.routes.get("/organizations/{organizationId}/members", c -> execute(c, listMembers, output));
+        config.routes.post("/organizations/{organizationId}/members", c -> execute(c, addMember, output));
+        config.routes.put("/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, changeMemberRole, output));
+        config.routes.delete("/organizations/{organizationId}/members/{memberId}", c -> execute(c, removeMember, output));
+        config.routes.get("/internal/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, getMemberRole, output));
     }
 
-    private static void execute(Context context, UseCase operation) {
-        UseCase.Output output = operation.execute(new JavalinInput(context));
-        context.contentType("application/json");
-        context.result(output.result());
-        context.status(output.status());
+    private static void execute(Context context, UseCase operation, JavalinOutput output) {
+        output.write(context, operation.execute(new JavalinInput(context)));
     }
 }

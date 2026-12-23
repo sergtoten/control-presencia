@@ -1,16 +1,16 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.MemberRoleView;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.model.Membership;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
 import software.ulpgc.presencia.application.usecase.input.MemberIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
-import software.ulpgc.presencia.application.usecase.suport.RequiredInput;
-import software.ulpgc.presencia.application.usecase.suport.UseCaseOutput;
 
 import java.util.Optional;
 
-import static software.ulpgc.presencia.application.usecase.suport.RequiredInput.field;
 
 public class GetMemberRoleUseCase implements UseCase {
 
@@ -24,16 +24,15 @@ public class GetMemberRoleUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
-        Optional<Output> invalid = RequiredInput.checkFields(
-                field("organization id", organizationId), field("member id", memberId));
-        return invalid.orElseGet(() -> findAndRespond(memberId.get(), organizationId.get()));
+        return RequiredInput.checkFields(
+                        RequiredInput.field("organization id", organizationId),
+                        RequiredInput.field("member id", memberId))
+                .orElseGet(() -> findAndRespond(memberId.get(), organizationId.get()));
     }
 
     private Output findAndRespond(String memberId, String organizationId) {
-        Optional<Membership> membership = membershipStore.find(memberId, organizationId);
-        return membership
-                .map(value -> UseCaseOutput.member(200, value))
+        return membershipStore.find(memberId, organizationId)
+                .map(membership -> UseCaseOutput.body(200, MemberRoleView.of(membership)))
                 .orElseGet(() -> UseCaseOutput.error(404, "Not a member"));
     }
-
 }

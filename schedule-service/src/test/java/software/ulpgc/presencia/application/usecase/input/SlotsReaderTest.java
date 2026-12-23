@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SlotsReaderTest {
 
     private Optional<List<TimeSlot>> read(String json) {
-        return SlotsReader.from(Inputs.of("slots", json));
+        return SlotsReader.from(Inputs.of("slots", json), new software.ulpgc.presencia.infrastructure.adapters.deserializer.SlotsJsonDeserializer());
     }
 
     @Test
@@ -31,7 +31,7 @@ class SlotsReaderTest {
 
     @Test
     void rejectsAMissingKey() {
-        assertThat(SlotsReader.from(Inputs.of())).isEmpty();
+        assertThat(SlotsReader.from(Inputs.of(), new software.ulpgc.presencia.infrastructure.adapters.deserializer.SlotsJsonDeserializer())).isEmpty();
     }
 
     @Test

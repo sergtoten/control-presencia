@@ -1,5 +1,8 @@
 package software.ulpgc.presencia;
 
+import software.ulpgc.presencia.infrastructure.adapters.JavalinOutput;
+import software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer;
+import software.ulpgc.presencia.infrastructure.adapters.serializer.ResponseSerializer;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.CredentialStore;
 import software.ulpgc.presencia.application.ports.persistence.SessionStore;
@@ -32,7 +35,11 @@ final class Assembly {
 
     static EventPublisher eventPublisher(File lakeDir) {
         SimpleEventPublisher events = new SimpleEventPublisher();
-        events.subscribe(new DataLakeEventListener(new File(lakeDir, "login")));
+        events.subscribe(new DataLakeEventListener(new File(lakeDir, "login"), new EventJsonSerializer()));
         return events;
+    }
+
+    static JavalinOutput javalinOutput() {
+        return new JavalinOutput(new ResponseSerializer());
     }
 }

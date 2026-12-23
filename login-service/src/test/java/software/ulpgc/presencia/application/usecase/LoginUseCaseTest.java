@@ -7,7 +7,6 @@ import software.ulpgc.presencia.application.model.Session;
 import software.ulpgc.presencia.application.model.event.LoggedIn;
 import software.ulpgc.presencia.application.model.event.LoginFailed;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -174,6 +173,6 @@ class LoginUseCaseTest {
     }
 
     private static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 }

@@ -1,10 +1,14 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
+import software.ulpgc.presencia.application.usecase.support.AssignmentIdView;
+import software.ulpgc.presencia.application.usecase.support.ScheduleEvents;
 import software.ulpgc.presencia.application.domain.exception.AssignmentNotFound;
 import software.ulpgc.presencia.application.domain.rules.ScheduleAccessRules;
 import software.ulpgc.presencia.application.model.assignment.Assignment;
-import software.ulpgc.presencia.application.model.event.AssignmentRemoved;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleAssignmentStore;
@@ -12,15 +16,9 @@ import software.ulpgc.presencia.application.ports.system.Clock;
 import software.ulpgc.presencia.application.usecase.input.AssignmentIdReader;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
-import software.ulpgc.presencia.application.usecase.support.RequiredInput;
-import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
-import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
-import static software.ulpgc.presencia.application.usecase.support.RequiredInput.field;
 
 public class DeleteAssignmentUseCase implements UseCase {
 
@@ -42,10 +40,11 @@ public class DeleteAssignmentUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> assignmentId = AssignmentIdReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId,
-                field("organizationId", organizationId), field("assignmentId", assignmentId));
-        return invalid.orElseGet(() -> ScheduleViolationOutput.guard(
-                () -> delete(callerId.get(), organizationId.get(), assignmentId.get())));
+        return RequiredInput.check(callerId,
+                        RequiredInput.field("organizationId", organizationId),
+                        RequiredInput.field("assignmentId", assignmentId))
+                .orElseGet(() -> ScheduleViolationOutput.guard(() ->
+                        delete(callerId.get(), organizationId.get(), assignmentId.get())));
     }
 
     private Output delete(String callerId, String organizationId, String assignmentId) {
@@ -54,12 +53,7 @@ public class DeleteAssignmentUseCase implements UseCase {
                 .filter(found -> found.organizationId().equals(organizationId))
                 .orElseThrow(AssignmentNotFound::new);
         assignments.delete(assignmentId);
-        publisher.publish(removed(callerId, assignment));
-        return UseCaseOutput.body(200, Map.of("assignmentId", assignmentId));
-    }
-
-    private AssignmentRemoved removed(String callerId, Assignment assignment) {
-        return new AssignmentRemoved(UUID.randomUUID().toString(), clock.now(), callerId,
-                assignment.organizationId(), assignment.assignmentId(), assignment.personId());
+        publisher.publish(ScheduleEvents.assignmentRemoved(clock.now(), callerId, assignment));
+        return UseCaseOutput.body(200, new AssignmentIdView(assignmentId));
     }
 }

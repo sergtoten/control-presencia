@@ -2,7 +2,6 @@ package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
 
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,6 +17,6 @@ final class TestInput {
     }
 
     static String body(UseCase.Output output) {
-        return new String(output.result(), StandardCharsets.UTF_8);
+        return new com.google.gson.Gson().toJson(output.body());
     }
 }

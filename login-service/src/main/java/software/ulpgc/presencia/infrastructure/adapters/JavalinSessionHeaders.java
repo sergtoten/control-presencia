@@ -1,23 +1,16 @@
 package software.ulpgc.presencia.infrastructure.adapters;
 
-import com.google.gson.Gson;
 import io.javalin.http.Context;
-
-import java.nio.charset.StandardCharsets;
+import software.ulpgc.presencia.application.usecase.support.SessionView;
 
 public final class JavalinSessionHeaders {
 
     public static final String PERSON_ID = "X-Person-Id";
-    private static final Gson GSON = new Gson();
 
     private JavalinSessionHeaders() {
     }
 
-    public static void add(Context context, byte[] sessionJson) {
-        SessionJson session = GSON.fromJson(new String(sessionJson, StandardCharsets.UTF_8), SessionJson.class);
-        context.header(PERSON_ID, session.personId());
-    }
-
-    private record SessionJson(String personId) {
+    public static void add(Context context, Object body) {
+        if (body instanceof SessionView session) context.header(PERSON_ID, session.personId());
     }
 }

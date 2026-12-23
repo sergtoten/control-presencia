@@ -10,7 +10,7 @@ public interface UseCase {
 
     interface Output {
         int status();
-        byte[] result();
+        Object body();
 
     }
 }

@@ -1,4 +1,4 @@
-package software.ulpgc.presencia.infrastructure;
+package software.ulpgc.presencia.infrastructure.adapters;
 
 import io.javalin.http.Context;
 import software.ulpgc.presencia.application.UseCase;

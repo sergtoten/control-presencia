@@ -19,7 +19,7 @@ class AssignmentsReaderTest {
     private static final String PERSON = "00000000-0000-0000-0000-0000000000e1";
 
     private Optional<List<Assignment>> read(String json) {
-        return AssignmentsReader.from(Inputs.of("assignments", json), ORG, SCHEDULE);
+        return AssignmentsReader.from(Inputs.of("assignments", json), ORG, SCHEDULE, new software.ulpgc.presencia.infrastructure.adapters.deserializer.AssignmentsJsonDeserializer());
     }
 
     private String entry(String fields) {

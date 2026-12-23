@@ -24,7 +24,7 @@ class DataLakeEventListenerTest {
 
     @BeforeEach
     void setUp() {
-        listener = new DataLakeEventListener(lakeDir.toFile());
+        listener = new DataLakeEventListener(lakeDir.toFile(), new software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer());
     }
 
     @Test
@@ -64,7 +64,7 @@ class DataLakeEventListenerTest {
     @Test
     void createsLakeDirectoryWhenItDoesNotExist() {
         Path missing = lakeDir.resolve("register");
-        DataLakeEventListener other = new DataLakeEventListener(missing.toFile());
+        DataLakeEventListener other = new DataLakeEventListener(missing.toFile(), new software.ulpgc.presencia.infrastructure.adapters.serializer.EventJsonSerializer());
 
         other.on(event("event-1", "2026-12-14T10:00:00Z", "person-1"));
 

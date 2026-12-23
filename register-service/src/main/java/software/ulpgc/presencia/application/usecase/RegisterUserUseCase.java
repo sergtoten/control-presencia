@@ -2,7 +2,10 @@ package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.model.User;
-import software.ulpgc.presencia.application.model.event.UserRegistered;
+import software.ulpgc.presencia.application.usecase.support.RegisterEvents;
+import software.ulpgc.presencia.application.usecase.support.RegisteredView;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.UserStore;
 import software.ulpgc.presencia.application.ports.security.PasswordHasher;
@@ -34,27 +37,21 @@ public class RegisterUserUseCase implements UseCase {
         Optional<String> password = PasswordReader.from(input);
         Optional<String> dni = DniReader.from(input);
         Optional<String> email = EmailReader.from(input);
-        Optional<Output> invalid = validate(name, password, dni, email);
-        if (invalid.isPresent()) return invalid.get();
-        User user = toUser(name.get(), dni.get(), email.get());
-        return saveAndRespond(user, password.get());
+        return RequiredInput.checkFields(
+                        RequiredInput.field("name", name),
+                        RequiredInput.field("password", password),
+                        RequiredInput.field("dni", dni),
+                        RequiredInput.field("email", email))
+                .orElseGet(() -> register(toUser(name.get(), dni.get(), email.get()), password.get()));
     }
 
-    private Output saveAndRespond(User user, String password) {
+    private Output register(User user, String password) {
         if (!userStore.save(user, passwordHasher.hash(password))) return UseCaseOutput.error(409, "a user with this dni or email already exists");
-        publisher.publish(new UserRegistered(UUID.randomUUID().toString(), clock.now(), user.id()));
-        return UseCaseOutput.json(201, "{\"id\":\"" + user.id() + "\"}");
+        publisher.publish(RegisterEvents.registered(clock.now(), user.id()));
+        return UseCaseOutput.body(201, RegisteredView.of(user));
     }
 
     private User toUser(String name, String dni, String email) {
         return new User(UUID.randomUUID().toString(), dni, name, email, clock.now());
-    }
-
-    private Optional<Output> validate(Optional<String> name, Optional<String> password, Optional<String> dni, Optional<String> email) {
-        if (name.isEmpty()) return Optional.of(UseCaseOutput.error(400, "missing or malformed name"));
-        if (password.isEmpty()) return Optional.of(UseCaseOutput.error(400, "missing or malformed password"));
-        if (dni.isEmpty()) return Optional.of(UseCaseOutput.error(400, "missing or malformed dni"));
-        if (email.isEmpty()) return Optional.of(UseCaseOutput.error(400, "missing or malformed email"));
-        return Optional.empty();
     }
 }

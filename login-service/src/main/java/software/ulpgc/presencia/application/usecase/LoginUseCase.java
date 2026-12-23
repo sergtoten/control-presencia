@@ -2,8 +2,10 @@ package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.model.Session;
-import software.ulpgc.presencia.application.model.event.LoggedIn;
-import software.ulpgc.presencia.application.model.event.LoginFailed;
+import software.ulpgc.presencia.application.usecase.support.LoginEvents;
+import software.ulpgc.presencia.application.usecase.support.LoginView;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.ports.event.EventPublisher;
 import software.ulpgc.presencia.application.ports.persistence.CredentialStore;
 import software.ulpgc.presencia.application.ports.persistence.SessionStore;
@@ -15,7 +17,6 @@ import software.ulpgc.presencia.application.usecase.input.IdentifierReader;
 import software.ulpgc.presencia.application.usecase.input.PasswordReader;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public class LoginUseCase implements UseCase {
 
@@ -45,10 +46,15 @@ public class LoginUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> identifier = IdentifierReader.from(input);
         Optional<String> password = PasswordReader.from(input);
-        if (identifier.isEmpty() || password.isEmpty()) return UseCaseOutput.error(400, "missing or malformed identifier or password");
+        return RequiredInput.checkFields(
+                        RequiredInput.field("identifier", identifier),
+                        RequiredInput.field("password", password))
+                .orElseGet(() -> login(identifier.get(), password.get()));
+    }
 
-        Optional<String> personId = userDirectory.personIdOf(identifier.get());
-        boolean matches = passwordMatches(password.get(), personId);
+    private Output login(String identifier, String password) {
+        Optional<String> personId = userDirectory.personIdOf(identifier);
+        boolean matches = passwordMatches(password, personId);
         if (personId.isEmpty()) return invalid();
         if (!matches) return failAndRespond(personId.get());
         Session session = Session.start(tokenGenerator.generate(), personId.get(), clock.now());
@@ -61,7 +67,7 @@ public class LoginUseCase implements UseCase {
     }
 
     private Output failAndRespond(String personId) {
-        publisher.publish(new LoginFailed(UUID.randomUUID().toString(), clock.now(), personId));
+        publisher.publish(LoginEvents.loginFailed(clock.now(), personId));
         return invalid();
     }
 
@@ -71,7 +77,7 @@ public class LoginUseCase implements UseCase {
 
     private Output saveAndRespond(Session session) {
         sessionStore.save(session);
-        publisher.publish(new LoggedIn(UUID.randomUUID().toString(), clock.now(), session.personId()));
-        return UseCaseOutput.json(200, "{\"token\":\"" + session.token() + "\",\"personId\":\"" + session.personId() + "\"}");
+        publisher.publish(LoginEvents.loggedIn(clock.now(), session.personId()));
+        return UseCaseOutput.body(200, LoginView.of(session));
     }
 }

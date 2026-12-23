@@ -1,12 +1,13 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.OrganizationView;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 import software.ulpgc.presencia.application.model.Membership;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
 import software.ulpgc.presencia.application.ports.persistence.OrganizationStore;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
-import software.ulpgc.presencia.application.usecase.suport.OrganizationView;
-import software.ulpgc.presencia.application.usecase.suport.UseCaseOutput;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,8 +25,8 @@ public class ListMyOrganizationsUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
-        if (callerId.isEmpty()) return UseCaseOutput.unauthorized();
-        return UseCaseOutput.list(200, viewsOf(membershipStore.membershipsOf(callerId.get())));
+        return RequiredInput.check(callerId)
+                .orElseGet(() -> UseCaseOutput.body(200, viewsOf(membershipStore.membershipsOf(callerId.get()))));
     }
 
     private List<OrganizationView> viewsOf(List<Membership> memberships) {

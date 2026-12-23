@@ -13,6 +13,7 @@ import software.ulpgc.presencia.application.usecase.LogoutUseCase;
 import software.ulpgc.presencia.application.usecase.VerifySessionUseCase;
 import software.ulpgc.presencia.infrastructure.adapters.JavalinBearerInput;
 import software.ulpgc.presencia.infrastructure.adapters.JavalinFormInput;
+import software.ulpgc.presencia.infrastructure.adapters.JavalinOutput;
 import software.ulpgc.presencia.infrastructure.adapters.JavalinSessionHeaders;
 import software.ulpgc.presencia.infrastructure.adapters.security.BCryptPasswordVerifier;
 import software.ulpgc.presencia.infrastructure.adapters.security.SecureRandomTokenGenerator;
@@ -45,21 +46,21 @@ public class Main {
         UseCase logout = new LogoutUseCase(sessions, events, clock);
         UseCase verify = new VerifySessionUseCase(sessions, clock);
 
-        config.routes.post("/login", c -> execute(c, login, new JavalinFormInput(c)));
-        config.routes.post("/logout", c -> execute(c, logout, new JavalinBearerInput(c)));
-        config.routes.get("/session", c -> verifySession(c, verify));
+        JavalinOutput output = Assembly.javalinOutput();
+
+        config.routes.post("/login", c -> execute(c, login, new JavalinFormInput(c), output));
+        config.routes.post("/logout", c -> execute(c, logout, new JavalinBearerInput(c), output));
+        config.routes.get("/session", c -> verifySession(c, verify, output));
     }
 
-    private static void verifySession(Context context, UseCase verify) {
-        UseCase.Output output = execute(context, verify, new JavalinBearerInput(context));
-        if (output.status() == 200) JavalinSessionHeaders.add(context, output.result());
+    private static void verifySession(Context context, UseCase verify, JavalinOutput output) {
+        UseCase.Output result = execute(context, verify, new JavalinBearerInput(context), output);
+        if (result.status() == 200) JavalinSessionHeaders.add(context, result.body());
     }
 
-    private static UseCase.Output execute(Context context, UseCase operation, UseCase.Input input) {
-        UseCase.Output output = operation.execute(input);
-        context.contentType("application/json");
-        context.result(output.result());
-        context.status(output.status());
-        return output;
+    private static UseCase.Output execute(Context context, UseCase operation, UseCase.Input input, JavalinOutput output) {
+        UseCase.Output result = operation.execute(input);
+        output.write(context, result);
+        return result;
     }
 }

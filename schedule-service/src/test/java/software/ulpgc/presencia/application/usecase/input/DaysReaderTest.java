@@ -12,22 +12,22 @@ class DaysReaderTest {
 
     @Test
     void absentMeansNoDays() {
-        assertThat(DaysReader.from(Inputs.of())).contains(Set.of());
+        assertThat(DaysReader.from(Inputs.of(), new software.ulpgc.presencia.infrastructure.adapters.deserializer.DaysJsonDeserializer())).contains(Set.of());
     }
 
     @Test
     void readsValidDays() {
-        assertThat(DaysReader.from(Inputs.of("days", "[\"monday\",\"FRIDAY\"]")))
+        assertThat(DaysReader.from(Inputs.of("days", "[\"monday\",\"FRIDAY\"]"), new software.ulpgc.presencia.infrastructure.adapters.deserializer.DaysJsonDeserializer()))
                 .contains(Set.of(DayOfWeek.MONDAY, DayOfWeek.FRIDAY));
     }
 
     @Test
     void rejectsADayThatDoesNotExist() {
-        assertThat(DaysReader.from(Inputs.of("days", "[\"FUNDAY\"]"))).isEmpty();
+        assertThat(DaysReader.from(Inputs.of("days", "[\"FUNDAY\"]"), new software.ulpgc.presencia.infrastructure.adapters.deserializer.DaysJsonDeserializer())).isEmpty();
     }
 
     @Test
     void rejectsMoreThanSevenDays() {
-        assertThat(DaysReader.from(Inputs.of("days", "[\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\"]"))).isEmpty();
+        assertThat(DaysReader.from(Inputs.of("days", "[\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\",\"MONDAY\"]"), new software.ulpgc.presencia.infrastructure.adapters.deserializer.DaysJsonDeserializer())).isEmpty();
     }
 }

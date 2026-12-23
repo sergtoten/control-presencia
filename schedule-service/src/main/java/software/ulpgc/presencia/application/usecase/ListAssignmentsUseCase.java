@@ -1,20 +1,19 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
+import software.ulpgc.presencia.application.usecase.support.AssignmentView;
 import software.ulpgc.presencia.application.domain.rules.ScheduleAccessRules;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleAssignmentStore;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
 import software.ulpgc.presencia.application.usecase.input.PersonIdReader;
-import software.ulpgc.presencia.application.usecase.support.AssignmentView;
-import software.ulpgc.presencia.application.usecase.support.RequiredInput;
-import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
-import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
 import java.util.Optional;
 
-import static software.ulpgc.presencia.application.usecase.support.RequiredInput.field;
 
 public class ListAssignmentsUseCase implements UseCase {
 
@@ -31,13 +30,15 @@ public class ListAssignmentsUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
-        Optional<Output> invalid = RequiredInput.check(callerId,
-                field("organizationId", organizationId), field("personId", personId));
-        return invalid.orElseGet(() -> ScheduleViolationOutput.guard(() -> list(callerId.get(), organizationId.get(), personId.get())));
+        return RequiredInput.check(callerId,
+                        RequiredInput.field("organizationId", organizationId),
+                        RequiredInput.field("personId", personId))
+                .orElseGet(() -> ScheduleViolationOutput.guard(() ->
+                        list(callerId.get(), organizationId.get(), personId.get())));
     }
 
     private Output list(String callerId, String organizationId, String personId) {
         ScheduleAccessRules.validateRead(directory.roleOf(callerId, organizationId), callerId, personId);
-        return UseCaseOutput.list(200, assignments.assignmentsOf(organizationId, personId).stream().map(AssignmentView::of).toList());
+        return UseCaseOutput.body(200, assignments.assignmentsOf(organizationId, personId).stream().map(AssignmentView::of).toList());
     }
 }

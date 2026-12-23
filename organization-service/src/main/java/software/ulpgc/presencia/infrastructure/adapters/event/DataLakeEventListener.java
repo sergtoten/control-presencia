@@ -1,15 +1,10 @@
 package software.ulpgc.presencia.infrastructure.adapters.event;
 
-import com.google.gson.Gson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import software.ulpgc.presencia.application.model.event.MemberAdded;
-import software.ulpgc.presencia.application.model.event.MemberRemoved;
-import software.ulpgc.presencia.application.model.event.MemberRoleChanged;
-import software.ulpgc.presencia.application.model.event.OrganizationCreated;
 import software.ulpgc.presencia.application.model.event.OrganizationEvent;
+import software.ulpgc.presencia.application.ports.Serializer;
 import software.ulpgc.presencia.application.ports.event.EventListener;
-import software.ulpgc.presencia.infrastructure.adapters.dto.EventJson;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,17 +17,17 @@ import java.time.ZoneOffset;
 public class DataLakeEventListener implements EventListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(DataLakeEventListener.class);
-    private static final String SOURCE = "organization-service";
     private final File root;
-    private final Gson gson = new Gson();
+    private final Serializer<OrganizationEvent> serializer;
 
-    public DataLakeEventListener(File root) {
+    public DataLakeEventListener(File root, Serializer<OrganizationEvent> serializer) {
         this.root = root;
+        this.serializer = serializer;
     }
 
     @Override
     public synchronized void on(OrganizationEvent event) {
-        String line = gson.toJson(toJson(event));
+        String line = serializer.serialize(event);
         try {
             append(fileFor(event), line);
         }
@@ -49,18 +44,4 @@ public class DataLakeEventListener implements EventListener {
         return new File(root, day + ".jsonl");
     }
 
-
-    private EventJson toJson(OrganizationEvent event) {
-        String at = event.occurredAt().toString();
-        return switch (event) {
-            case OrganizationCreated e -> new EventJson(e.eventId(), at, SOURCE, "OrganizationCreated",
-                    e.personId(), e.organizationId(), null, null, null, null);
-            case MemberAdded e -> new EventJson(e.eventId(), at, SOURCE, "MemberAdded",
-                    e.personId(), e.organizationId(), e.memberId(), e.role().name(), null, null);
-            case MemberRoleChanged e -> new EventJson(e.eventId(), at, SOURCE, "MemberRoleChanged",
-                    e.personId(), e.organizationId(), e.memberId(), null, e.oldRole().name(), e.newRole().name());
-            case MemberRemoved e -> new EventJson(e.eventId(), at, SOURCE, "MemberRemoved",
-                    e.personId(), e.organizationId(), e.memberId(), null, null, null);
-        };
-    }
 }
