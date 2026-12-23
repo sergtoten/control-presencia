@@ -2,6 +2,7 @@ package software.ulpgc.presencia.infrastructure.adapters.persistence;
 
 import software.ulpgc.presencia.application.model.ClockCode;
 import software.ulpgc.presencia.application.ports.persistence.ClockCodeStore;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.ClockCodeRows;
 import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
 
 import java.sql.Connection;
@@ -9,7 +10,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.util.Optional;
 
 public class MySqlClockCodeStore implements ClockCodeStore {
 
@@ -38,7 +39,7 @@ public class MySqlClockCodeStore implements ClockCodeStore {
     @Override
     public synchronized boolean save(ClockCode clockCode) {
         try {
-            bind(clockCode);
+            ClockCodeRows.bind(insert, clockCode);
             insert.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -48,14 +49,14 @@ public class MySqlClockCodeStore implements ClockCodeStore {
     }
 
     @Override
-    public synchronized ClockCode findBy(String organizationId, String code) {
-        return Sql.query(() -> {
+    public synchronized Optional<ClockCode> findBy(String organizationId, String code) {
+        return Optional.ofNullable(Sql.query(() -> {
             findById.setString(1, organizationId);
             findById.setString(2, code);
             try (ResultSet resultSet = findById.executeQuery()) {
-                return resultSet.next() ? toClockCode(resultSet) : null;
+                return resultSet.next() ? ClockCodeRows.toClockCode(resultSet) : null;
             }
-        });
+        }));
     }
 
     @Override
@@ -65,19 +66,5 @@ public class MySqlClockCodeStore implements ClockCodeStore {
             delete.setString(2, code);
             delete.executeUpdate();
         });
-    }
-
-    private ClockCode toClockCode(ResultSet resultSet) throws SQLException {
-        return new ClockCode(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                resultSet.getTimestamp(3).toInstant()
-        );
-    }
-
-    private void bind(ClockCode clockCode) throws SQLException {
-        insert.setString(1, clockCode.organizationId());
-        insert.setString(2, clockCode.code());
-        insert.setTimestamp(3, Timestamp.from(clockCode.expiresAt()));
     }
 }

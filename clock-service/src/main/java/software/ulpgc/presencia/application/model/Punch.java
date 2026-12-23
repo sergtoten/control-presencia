@@ -11,5 +11,4 @@ public record Punch(
     public static Punch create(String organizationId, String personId, ClockType type, Instant now, ClockOrigin origin) {
         return new Punch(UUID.randomUUID().toString(), organizationId, personId, type, now, origin);
     }
-
 }

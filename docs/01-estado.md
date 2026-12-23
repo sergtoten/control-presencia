@@ -55,7 +55,7 @@
 ## Plan para el 23 dic 2026 (acordado al cerrar el 22)
 `clock-service` compila; hechos: modelo, reglas, puertos de persistencia y eventos, stores MySQL, publisher, listener del lake, mapper y generador de código.
 1. `;` tras `punches` y `clock_codes` en `01-schema.sql`; `CLOCK_DB_PASSWORD` y servicio `clock-service` en compose y `.env.example`.
-2. Decidir quién genera el código (propuesta `ADMIN`/`MANAGER`, `ClockAccessRules.validateIssue`).
+2. ~~Decidir quién genera el código~~ Decidido (23 dic): `ADMIN` y `MANAGER`. Falta escribir `ClockAccessRules.validateIssue` y su excepción.
 3. Puerto `MembershipDirectory` + `HttpMembershipDirectory`; `PunchStore` con consulta por persona y periodo; `ClockCodeStore.findBy` a `Optional`.
 4. Lectores, `RequiredInput`, `UseCaseOutput`, salida de violaciones.
 5. Casos de uso `IssueClockCode`, `RecordClock` (publica `ClockRecorded`/`ClockRejected`), `CurrentStatus`, `ListPunches`.

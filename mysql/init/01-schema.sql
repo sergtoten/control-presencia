@@ -97,7 +97,7 @@ CREATE TABLE punches(
     FOREIGN KEY (organization_id) REFERENCES  organizations(id),
     FOREIGN KEY (person_id) REFERENCES users(id),
     INDEX   idx_punches_person_date (organization_id, person_id, occurred_at)
-)
+);
 
 CREATE TABLE clock_codes (
     organization_id     CHAR(36)    NOT NULL,
@@ -105,4 +105,4 @@ CREATE TABLE clock_codes (
     expires_at          TIMESTAMP(3)   NOT NULL,
     PRIMARY KEY (organization_id, code),
     FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
-)
+);

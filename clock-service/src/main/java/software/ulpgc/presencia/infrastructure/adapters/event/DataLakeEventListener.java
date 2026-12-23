@@ -1,11 +1,10 @@
 package software.ulpgc.presencia.infrastructure.adapters.event;
 
-import com.google.gson.Gson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.ulpgc.presencia.application.model.event.ClockEvent;
+import software.ulpgc.presencia.application.ports.Serializer;
 import software.ulpgc.presencia.application.ports.event.EventListener;
-import software.ulpgc.presencia.infrastructure.adapters.dto.EventJsonMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -19,15 +18,16 @@ public class DataLakeEventListener implements EventListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(DataLakeEventListener.class);
     private final File root;
-    private final Gson gson = new Gson();
+    private final Serializer<ClockEvent> serializer;
 
-    public DataLakeEventListener(File root) {
+    public DataLakeEventListener(File root, Serializer<ClockEvent> serializer) {
         this.root = root;
+        this.serializer = serializer;
     }
 
     @Override
     public synchronized void on(ClockEvent event) {
-        String line = gson.toJson(EventJsonMapper.from(event));
+        String line = serializer.serialize(event);
         try {
             append(fileFor(event), line);
         } catch (IOException e) {
