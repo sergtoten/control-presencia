@@ -98,6 +98,16 @@ Después: `employee`, `presence`.
 
 **Encargo del usuario (23 dic), tras terminar `clock-service` (su `Main` lo hace Claude):** revisar todos los microservicios y llevar el diseño de serializers/deserializers y el estilo de los casos de uso de `clock-service` (tal como quede) a los demás. Igual o parecido; no inventar un estilo nuevo. Sin pedir permiso antes; al terminar, pasar la lista de archivos tocados. Después, revisión y refactor conjuntos.
 
+**Reglas de `presence-service` (24 dic, pendiente de tu confirmación):** `PresenceRules.evaluate`, `Spans` (fichajes del día) y `Punctuality` (retraso y salida anticipada, tramo a tramo), escritas por el usuario y completadas y corregidas por Claude. Compila; 8 casos de ejemplo correctos con un script fuera del repo. Sin tests en el repo (falta proponer la lista). `NOT_STARTED` pasa a `ABSENT` al superar inicio + 10 min (propuesta de Claude). **Siguiente:** puertos, stores, casos de uso y `Main`.
+
+## `presence-service`: dónde se quedó (23 dic 2026)
+Modelo, `IncidentRegistered` y puertos de eventos escritos (compila; pendiente de confirmar). **Siguiente:** reglas (las escribe el usuario), después puertos, stores, casos de uso y `Main`.
+- Excepciones (`PresenceRuleViolation` sellada): `NotAMember` (quien pide, 403), `NotAllowedToRead`, `NotAllowedToRegisterIncident`, `PersonNotAMember` (la persona de la incidencia, 404), `FutureIncidentDate`.
+- `PresenceAccessRules`: `validateMember`, `validateRead`, `validateRegister(callerRole, personRole, date, today)`.
+- `PresenceRules.evaluate(personId, date, slots, punches, now, zone)` → `DayReport`: cuenta cada `IN` con fecha local `date` y su `OUT` (aunque sea al día siguiente); estados `NOT_SCHEDULED`, `NOT_STARTED`/`ABSENT`, `PENDING_EXIT`, `PRESENT`; trabajado = pares cerrados.
+- Decidido por el usuario: margen de retraso de 10 min (pasado el margen se cuenta desde el inicio del tramo); un tramo sin fichar cuenta entero como salida anticipada; entrar antes cuenta como tiempo trabajado; sin horario pero con fichajes = `NOT_SCHEDULED` con horas.
+- Salida anticipada solo si el tramo ya terminó y no hay entrada abierta. Zona horaria sin decidir (propuesta `Atlantic/Canary`).
+
 ## Contexto
 - Proyecto extraordinario individual de IS2 (ULPGC), no kata. Enunciado en `02-enunciado.md`.
 - En `AssistApp` hay trabajos anteriores (`myProject/assistProject` con módulos `employee-*`, `building-*`, `tracking-service`, `register-store`; `portero`; `register`) que son **kata/entregas anteriores**. Pueden servir de referencia para la estructura, pero no se asume que se reutilicen: decidirlo explícitamente.

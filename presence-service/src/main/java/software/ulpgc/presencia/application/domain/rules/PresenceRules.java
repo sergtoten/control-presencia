@@ -1,0 +1,48 @@
+package software.ulpgc.presencia.application.domain.rules;
+
+import software.ulpgc.presencia.application.model.DayReport;
+import software.ulpgc.presencia.application.model.DayStatus;
+import software.ulpgc.presencia.application.model.ExpectedSlot;
+import software.ulpgc.presencia.application.model.Punch;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
+public class PresenceRules {
+
+    private PresenceRules() {
+    }
+
+    public static DayReport evaluate(String personId, LocalDate date, List<ExpectedSlot> slots,
+                                     List<Punch> punches, Instant now, ZoneId zone) {
+        Spans spans = Spans.of(punches, date, zone);
+        return new DayReport(personId, date,
+                statusOf(spans, slots, date, now, zone),
+                expectedHours(slots),
+                spans.worked(),
+                Punctuality.retardation(spans, slots, date, zone),
+                Punctuality.earlyDeparture(spans, slots, date, now, zone));
+    }
+
+    private static Duration expectedHours(List<ExpectedSlot> slots) {
+        return slots.stream()
+                .map(ExpectedSlot::duration)
+                .reduce(Duration.ZERO, Duration::plus);
+    }
+
+    private static DayStatus statusOf(Spans spans, List<ExpectedSlot> slots, LocalDate date, Instant now, ZoneId zone) {
+        if (slots.isEmpty()) return DayStatus.NOT_SCHEDULED;
+        if (spans.isEmpty()) return statusWithoutPunches(slots, date, now, zone);
+        if (spans.hasOpen()) return DayStatus.PENDING_EXIT;
+        return DayStatus.PRESENT;
+    }
+
+    private static DayStatus statusWithoutPunches(List<ExpectedSlot> slots, LocalDate date,
+                                                  Instant now, ZoneId zone) {
+        return Punctuality.afterLimit(slots, date, now, zone) ? DayStatus.ABSENT : DayStatus.NOT_STARTED;
+    }
+
+}
