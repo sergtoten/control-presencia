@@ -1,5 +1,5 @@
 @echo off
-rem Arranca todo con un doble clic (Windows). Hace falta Docker Desktop abierto y Java 27.
+rem Arranca todo con un doble clic (Windows). Para apagarlo: stop.cmd. Hace falta Docker Desktop abierto y Java 27.
 rem Ademas registra, solo para tu usuario, el enlace fichaje:// que usa el boton "Fichar" de la web.
 setlocal
 cd /d "%~dp0"

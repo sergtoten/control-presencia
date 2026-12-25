@@ -136,7 +136,6 @@ CREATE TABLE employees (
     UNIQUE (organization_id, employee_number)
 );
 
--- ---------- analytics-service: marts construidos desde el data lake ----------
 CREATE TABLE IF NOT EXISTS processed_events (
     event_id CHAR(36) PRIMARY KEY
 );
