@@ -29,6 +29,7 @@ class MainTest {
                 stub("changeRole", "organizationId", "memberId", "role"),
                 stub("remove", "organizationId", "memberId"),
                 stub("getRole", "organizationId", "memberId"),
+                stub("listRoles", "organizationId"),
                 Assembly.javalinOutput())).start(0);
     }
 
@@ -84,6 +85,13 @@ class MainTest {
         assertReaches("GET", "/internal/organizations/o1/members/m1/role",
                 "",
                 "getRole organizationId:o1 memberId:m1");
+    }
+
+    @Test
+    void answersTheInternalMembers() throws Exception {
+        assertReaches("GET", "/internal/organizations/o1/members",
+                "",
+                "listRoles organizationId:o1");
     }
 
 

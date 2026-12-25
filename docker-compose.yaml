@@ -119,6 +119,8 @@ services:
       DB_USER: presence
       DB_PASSWORD: ${PRESENCE_DB_PASSWORD:?falta PRESENCE_DB_PASSWORD en .env}
       ORGANIZATION_URL: http://organization-service:8084
+      CLOCK_URL: http://clock-service:8086
+      SCHEDULE_URL: http://schedule-service:8085
       LOG_DIR: /logs
       LAKE_DIR: /datalake
     volumes:

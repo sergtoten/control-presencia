@@ -4,6 +4,19 @@
 
 > Regla: solo se pasa algo a "Hecho" cuando el usuario lo confirma explícitamente. Lo que se ve en el código pero no está confirmado va en "Detectado".
 
+## SIGUIENTE (acordado el 25 dic 2026, empezar aquí)
+Orden: **`employee-service`** → nginx → frontends → `analytics-service` → datos iniciales y README (sustituye a otros órdenes de este documento).
+
+`employee-service` (solo `pom.xml` y `Dockerfile`; diseño acordado con el usuario):
+- **Campos de empleo confirmados:** cargo, número de empleado, centro de trabajo, tipo de contrato y fecha de alta. Tabla propia `employees`, clave `(personId, organizationId)`.
+- **Rutas:** `GET /organizations/{organizationId}/employees` (`MANAGER`, `ADMIN`), `GET .../employees/{personId}` (la propia persona, `MANAGER`, `ADMIN`), `PUT .../employees/{personId}` (`ADMIN`).
+- **De `users`** (solo lectura): nombre y correo; el DNI solo para `ADMIN`.
+- El rol se pide a `organization` por HTTP; para listar se usa la ruta interna de miembros de `organization` (escrita, ver "Detectado").
+- **Eventos (25 dic, decidido por el usuario):** `employee-service` publica un solo evento al guardar la ficha, con observer y lake como los demás.
+- Mismo estilo que los demás servicios, con `routes(...)` y `MainTest`. Puerto y usuario de BD por decidir (8088 libre).
+
+Al cerrar este chat el código está en git (último commit `4dd4548`); solo quedan sin commit `docker-compose.yaml` y este documento. Lo de "Detectado" del 24 y 25 dic está pendiente de confirmar.
+
 ## Hecho (confirmado por el usuario)
 - **`register-service` (confirmado por el usuario, 14 dic 2026):** `RegisterUserUseCase`, lectores `DniReader`/`EmailReader`/`NameReader`/`PasswordReader` (`usecase/input`), `MySqlUserStore` (INSERT en transacción, 409 por clave duplicada), `Main` con Javalin (`POST /register`, formulario), BCrypt coste 12. 32 tests pasan. Verificado de extremo a extremo con contenedor y MySQL real: 201, 409 (DNI y email repetidos) y 400. Con limitaciones conocidas (ver abajo). Pendiente aparte: puerto `EventPublisher` para el lake, nginx, contrato en el README.
 
@@ -39,6 +52,9 @@
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Excepciones de `employee-service` (25 dic, Claude a petición del usuario):** `EmployeeRuleViolation` sellada con `NotAMember`, `NotAnAdmin`, `NotAllowedToRead` y `PersonNotAMember`. `Employee` y `Role` (del usuario) están empezados; `Employee` todavía no sigue los campos acordados.
+- **Ruta interna de miembros en `organization-service` (25 dic, Claude a petición del usuario):** `GET /internal/organizations/{organizationId}/members` → lista de `{organizationId, memberId, role}` (`ListMemberRolesUseCase`; lista vacía si la organización no existe, 400 si el id está mal formado). Comprobación de la ruta en `MainTest`; 96 tests pasan. Sin test propio del caso de uso ni prueba en Docker.
+- **Compose completo con `presence` (25 dic, pendiente de tu confirmación):** entrada `presence-service` escrita por el usuario; Claude añadió `CLOCK_URL` y `SCHEDULE_URL`. Levantado entero y probado desde un contenedor temporal en la red: registro, login, sesión, organización, miembro, horario, asignación, código, fichajes, informe, incidencia, periodo y evento en el lake. El volumen de MySQL era anterior a `presence`: se crearon a mano la tabla `incidents` y el usuario `presence` (desde un volumen vacío lo hacen los scripts de `mysql/init`). Quedan datos de prueba en la BD de desarrollo.
 - **Rutas (25 dic, Claude a petición del usuario, pendiente de tu confirmación):** todos los `Main` declaran sus rutas en `routes(...)`. Se corrigió un fallo de `schedule-service`: los parámetros de `routes` no seguían el orden de la llamada y cuatro rutas (`POST .../exceptions`, los dos `DELETE` y `GET .../assignments`) ejecutaban otro caso de uso. `MainTest` nuevo en `register`, `login`, `organization`, `schedule` y `presence` (una comprobación por ruta, con casos de uso falsos). Tests: register 43, login 46, organization 95, schedule 162, presence 32, en verde.
 - **`Main` de `presence-service` y prueba de extremo a extremo (25 dic, Claude, pendiente de tu confirmación):** `Main`, `Assembly` y `Settings` (puerto 8087; `DB_URL`, `DB_USER`, `DB_PASSWORD`, `LAKE_DIR`, `ORGANIZATION_URL`, `CLOCK_URL`, `SCHEDULE_URL`, `TIME_ZONE` por defecto `Europe/Madrid`, igual que `clock`). Rutas: `POST/GET /organizations/{organizationId}/people/{personId}/incidents`, `GET .../report?date=` y `.../reports?from=&to=`. Probado con los jar de `organization`, `schedule`, `clock` y `presence` contra un MySQL 8.4 desechable: informes (ausente, salida pendiente, presente), periodo, incidencias (201, 403, 400), 401 y evento en el lake. **No probado en el compose.** Límites: sin `logback.xml` los servicios escriben en `DEBUG`; el informe de alguien que no es miembro responde 200 `NOT_SCHEDULED` si lo pide un `MANAGER` o `ADMIN`.
 - **Casos de uso de `presence-service` (25 dic, escritos por Claude a petición del usuario, pendiente de tu confirmación):** `RegisterIncidentUseCase`, `ListIncidentsUseCase`, `DailyReportUseCase` y `PeriodReportUseCase` (máximo 31 días), con lectores en `usecase/input`, apoyo en `usecase/support` (incluido `DayReports`, común a los dos informes). La zona horaria entra por constructor (se decide en el `Main`). Compila y los 28 tests de reglas pasan. **Sin tests de casos de uso** (proponer lista), sin `Main` ni prueba de extremo a extremo.

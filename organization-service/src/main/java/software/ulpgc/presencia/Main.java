@@ -13,6 +13,7 @@ import software.ulpgc.presencia.application.usecase.AddMemberUseCase;
 import software.ulpgc.presencia.application.usecase.ChangeMemberRoleUseCase;
 import software.ulpgc.presencia.application.usecase.CreateOrganizationUseCase;
 import software.ulpgc.presencia.application.usecase.GetMemberRoleUseCase;
+import software.ulpgc.presencia.application.usecase.ListMemberRolesUseCase;
 import software.ulpgc.presencia.application.usecase.ListMembersUseCase;
 import software.ulpgc.presencia.application.usecase.ListMyOrganizationsUseCase;
 import software.ulpgc.presencia.application.usecase.RemoveMemberUseCase;
@@ -49,16 +50,18 @@ public class Main {
         UseCase changeMemberRole = new ChangeMemberRoleUseCase(clock, memberships, events);
         UseCase removeMember = new RemoveMemberUseCase(clock, memberships, events);
         UseCase getMemberRole = new GetMemberRoleUseCase(memberships);
+        UseCase listMemberRoles = new ListMemberRolesUseCase(memberships);
 
         JavalinOutput output = Assembly.javalinOutput();
 
         routes(config, createOrganization, listMyOrganizations, listMembers, addMember, changeMemberRole,
-                removeMember, getMemberRole, output);
+                removeMember, getMemberRole, listMemberRoles, output);
     }
 
     static void routes(JavalinConfig config, UseCase createOrganization, UseCase listMyOrganizations,
                        UseCase listMembers, UseCase addMember, UseCase changeMemberRole,
-                       UseCase removeMember, UseCase getMemberRole, JavalinOutput output) {
+                       UseCase removeMember, UseCase getMemberRole, UseCase listMemberRoles,
+                       JavalinOutput output) {
         config.routes.post("/organizations", c -> execute(c, createOrganization, output));
         config.routes.get("/organizations", c -> execute(c, listMyOrganizations, output));
         config.routes.get("/organizations/{organizationId}/members", c -> execute(c, listMembers, output));
@@ -66,6 +69,7 @@ public class Main {
         config.routes.put("/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, changeMemberRole, output));
         config.routes.delete("/organizations/{organizationId}/members/{memberId}", c -> execute(c, removeMember, output));
         config.routes.get("/internal/organizations/{organizationId}/members/{memberId}/role", c -> execute(c, getMemberRole, output));
+        config.routes.get("/internal/organizations/{organizationId}/members", c -> execute(c, listMemberRoles, output));
     }
 
     private static void execute(Context context, UseCase operation, JavalinOutput output) {

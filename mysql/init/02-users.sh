@@ -29,4 +29,9 @@ GRANT SELECT, INSERT, DELETE ON ${MYSQL_DATABASE}.clock_codes TO 'clock'@'%';
 
 CREATE USER 'presence'@'%' IDENTIFIED BY '${PRESENCE_DB_PASSWORD}';
 GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.incidents TO 'presence'@'%';
+
+CREATE USER 'employee'@'%' IDENTIFIED BY '${EMPLOYEE_DB_PASSWORD}';
+GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.employees TO 'employee'@'%';
+GRANT SELECT (dni, name, email) ON ${MYSQL_DATABASE}.users TO 'employee'@'%';
+
 SQL
