@@ -59,8 +59,14 @@ public class Main {
         UseCase listAssignments = new ListAssignmentsUseCase(directory, assignments);
         UseCase expectedSlots = new ExpectedSlotsUseCase(directory, schedules, assignments, exceptions);
 
-        JavalinOutput output = Assembly.javalinOutput();
+        routes(config, defineSchedule, listSchedules, assignSchedule, addException, deleteAssignment,
+                deleteException, listAssignments, expectedSlots, Assembly.javalinOutput());
+    }
 
+    static void routes(JavalinConfig config, UseCase defineSchedule, UseCase listSchedules,
+                       UseCase assignSchedule, UseCase addException, UseCase deleteAssignment,
+                       UseCase deleteException, UseCase listAssignments, UseCase expectedSlots,
+                       JavalinOutput output) {
         config.routes.post("/organizations/{organizationId}/schedules", c -> execute(c, defineSchedule, output));
         config.routes.get("/organizations/{organizationId}/schedules", c -> execute(c, listSchedules, output));
         config.routes.post("/organizations/{organizationId}/schedules/{scheduleId}/assignments", c -> execute(c, assignSchedule, output));

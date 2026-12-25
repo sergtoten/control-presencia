@@ -35,6 +35,10 @@ public class Main {
 
         JavalinOutput output = Assembly.javalinOutput();
 
+        routes(config, register, output);
+    }
+
+    static void routes(JavalinConfig config, UseCase register, JavalinOutput output) {
         config.routes.post("/register", c -> execute(c, register, output));
     }
 

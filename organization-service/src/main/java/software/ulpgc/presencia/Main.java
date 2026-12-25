@@ -52,6 +52,13 @@ public class Main {
 
         JavalinOutput output = Assembly.javalinOutput();
 
+        routes(config, createOrganization, listMyOrganizations, listMembers, addMember, changeMemberRole,
+                removeMember, getMemberRole, output);
+    }
+
+    static void routes(JavalinConfig config, UseCase createOrganization, UseCase listMyOrganizations,
+                       UseCase listMembers, UseCase addMember, UseCase changeMemberRole,
+                       UseCase removeMember, UseCase getMemberRole, JavalinOutput output) {
         config.routes.post("/organizations", c -> execute(c, createOrganization, output));
         config.routes.get("/organizations", c -> execute(c, listMyOrganizations, output));
         config.routes.get("/organizations/{organizationId}/members", c -> execute(c, listMembers, output));

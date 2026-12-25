@@ -48,6 +48,10 @@ public class Main {
 
         JavalinOutput output = Assembly.javalinOutput();
 
+        routes(config, login, logout, verify, output);
+    }
+
+    static void routes(JavalinConfig config, UseCase login, UseCase logout, UseCase verify, JavalinOutput output) {
         config.routes.post("/login", c -> execute(c, login, new JavalinFormInput(c), output));
         config.routes.post("/logout", c -> execute(c, logout, new JavalinBearerInput(c), output));
         config.routes.get("/session", c -> verifySession(c, verify, output));

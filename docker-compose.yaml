@@ -112,6 +112,28 @@ services:
       organization-service:
         condition: service_started
 
+  presence-service:
+    build: ./presence-service
+    environment:
+      DB_URL: jdbc:mysql://mysql-db:3306/${MYSQL_DATABASE}
+      DB_USER: presence
+      DB_PASSWORD: ${PRESENCE_DB_PASSWORD:?falta PRESENCE_DB_PASSWORD en .env}
+      ORGANIZATION_URL: http://organization-service:8084
+      LOG_DIR: /logs
+      LAKE_DIR: /datalake
+    volumes:
+      - "./logs:/logs"
+      - datalake-data:/datalake
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      organization-service:
+        condition: service_started
+      clock-service:
+        condition: service_started
+      schedule-service:
+        condition: service_started
+
 volumes:
   mysql_data:
   datalake-data:

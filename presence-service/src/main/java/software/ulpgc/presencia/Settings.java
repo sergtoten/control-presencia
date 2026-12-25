@@ -1,8 +1,10 @@
 package software.ulpgc.presencia;
 
 import java.io.File;
+import java.time.ZoneId;
 
-record Settings(int port, String dbUrl, String dbUser, String dbPassword, File lakeDir, String organizationUrl) {
+record Settings(int port, String dbUrl, String dbUser, String dbPassword, File lakeDir,
+                String organizationUrl, String clockUrl, String scheduleUrl, ZoneId zone) {
 
     static Settings fromEnvironment() {
         return new Settings(
@@ -11,7 +13,10 @@ record Settings(int port, String dbUrl, String dbUser, String dbPassword, File l
                 requiredEnv("DB_USER"),
                 requiredEnv("DB_PASSWORD"),
                 new File(envOrDefault("LAKE_DIR", "lake")),
-                requiredEnv("ORGANIZATION_URL"));
+                requiredEnv("ORGANIZATION_URL"),
+                requiredEnv("CLOCK_URL"),
+                requiredEnv("SCHEDULE_URL"),
+                ZoneId.of(envOrDefault("TIME_ZONE", "Europe/Madrid")));
     }
 
     private static String envOrDefault(String name, String defaultValue) {
