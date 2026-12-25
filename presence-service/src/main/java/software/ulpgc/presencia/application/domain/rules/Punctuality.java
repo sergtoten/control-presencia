@@ -7,11 +7,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 
 public class Punctuality {
 
     private static final Duration GRACE_PERIOD = Duration.ofMinutes(10);
+    private static final Duration EXIT_MARGIN = Duration.ofHours(1);
 
     private record Window(Instant start, Instant end) {}
 
@@ -39,6 +39,23 @@ public class Punctuality {
                 .min(Instant::compareTo)
                 .orElseThrow();
         return now.isAfter(firstStart.plus(GRACE_PERIOD));
+    }
+
+    public static boolean missingExit(Spans spans, List<ExpectedSlot> slots, LocalDate date,
+                                      Instant now, ZoneId zone) {
+        return spans.values().stream()
+                .filter(span -> span.out().isEmpty())
+                .anyMatch(span -> isExitOverdue(span.in(), slots, date, now, zone));
+    }
+
+    private static boolean isExitOverdue(Instant in, List<ExpectedSlot> slots, LocalDate date,
+                                         Instant now, ZoneId zone) {
+        return slots.stream()
+                .map(slot -> windowOf(slot, date, zone).end())
+                .filter(end -> end.isAfter(in))
+                .min(Instant::compareTo)
+                .map(end -> now.isAfter(end.plus(EXIT_MARGIN)))
+                .orElse(false);
     }
 
     private static Duration retardationIn(Window window, Spans spans) {

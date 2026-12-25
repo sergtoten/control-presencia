@@ -36,8 +36,13 @@ public class PresenceRules {
     private static DayStatus statusOf(Spans spans, List<ExpectedSlot> slots, LocalDate date, Instant now, ZoneId zone) {
         if (slots.isEmpty()) return DayStatus.NOT_SCHEDULED;
         if (spans.isEmpty()) return statusWithoutPunches(slots, date, now, zone);
-        if (spans.hasOpen()) return DayStatus.PENDING_EXIT;
+        if (spans.hasOpen()) return statusWithOpenEntry(spans, slots, date, now, zone);
         return DayStatus.PRESENT;
+    }
+
+    private static DayStatus statusWithOpenEntry(Spans spans, List<ExpectedSlot> slots, LocalDate date,
+                                                 Instant now, ZoneId zone) {
+        return Punctuality.missingExit(spans, slots, date, now, zone) ? DayStatus.MISSING_EXIT : DayStatus.PENDING_EXIT;
     }
 
     private static DayStatus statusWithoutPunches(List<ExpectedSlot> slots, LocalDate date,

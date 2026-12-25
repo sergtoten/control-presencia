@@ -134,6 +134,43 @@ class PresenceRulesTest {
     }
 
     @Test
+    void openEntryIsStillPendingWithinTheExitMargin() {
+        DayReport report = evaluate(OFFICE, List.of(in("08:00")), at("16:00"));
+
+        assertThat(report.status()).isEqualTo(DayStatus.PENDING_EXIT);
+    }
+
+    @Test
+    void openEntryAfterTheExitMarginIsAMissingExit() {
+        DayReport report = evaluate(OFFICE, List.of(in("08:00")), at("16:01"));
+
+        assertThat(report.status()).isEqualTo(DayStatus.MISSING_EXIT);
+    }
+
+    @Test
+    void splitDayForgottenMorningExitIsMissing() {
+        DayReport report = evaluate(SPLIT, List.of(in("10:00")), at("17:30"));
+
+        assertThat(report.status()).isEqualTo(DayStatus.MISSING_EXIT);
+    }
+
+    @Test
+    void openAfternoonEntryIsPendingAfterACompleteMorning() {
+        DayReport report = evaluate(SPLIT, List.of(in("10:00"), out("14:00"), in("17:00")), at("18:00"));
+
+        assertThat(report.status()).isEqualTo(DayStatus.PENDING_EXIT);
+    }
+
+    @Test
+    void openNightShiftIsPendingUntilItEndsTheNextDay() {
+        DayReport before = evaluate(NIGHT, List.of(in("22:00")), instant(DAY.plusDays(1), "05:00"));
+        DayReport after = evaluate(NIGHT, List.of(in("22:00")), instant(DAY.plusDays(1), "07:01"));
+
+        assertThat(before.status()).isEqualTo(DayStatus.PENDING_EXIT);
+        assertThat(after.status()).isEqualTo(DayStatus.MISSING_EXIT);
+    }
+
+    @Test
     void nightShiftCrossingMidnight() {
         List<Punch> punches = List.of(in("22:00"), punch(ClockType.OUT, DAY.plusDays(1), "06:00"));
 
