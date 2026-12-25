@@ -33,4 +33,10 @@ GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.incidents TO 'presence'@'%';
 CREATE USER 'employee'@'%' IDENTIFIED BY '${EMPLOYEE_DB_PASSWORD}';
 GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.employees TO 'employee'@'%';
 GRANT SELECT (id, dni, name, email) ON ${MYSQL_DATABASE}.users TO 'employee'@'%';
+
+CREATE USER 'analytics'@'%' IDENTIFIED BY '${ANALYTICS_DB_PASSWORD}';
+GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.processed_events TO 'analytics'@'%';
+GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.attendance_mart TO 'analytics'@'%';
+GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.activity_mart TO 'analytics'@'%';
+GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.incident_mart TO 'analytics'@'%';
 SQL

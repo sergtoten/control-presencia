@@ -155,6 +155,22 @@ services:
       organization-service:
         condition: service_started
 
+  analytics-service:
+    build: ./analytics-service
+    environment:
+      DB_URL: jdbc:mysql://mysql-db:3306/${MYSQL_DATABASE}
+      DB_USER: analytics
+      DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:?falta ANALYTICS_DB_PASSWORD en .env}
+      ORGANIZATION_URL: http://organization-service:8084
+      LAKE_DIR: /datalake
+    volumes:
+      - datalake-data:/datalake:ro
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      organization-service:
+        condition: service_started
+
   nginx:
     image: nginx:stable
     ports:
@@ -171,6 +187,18 @@ services:
       - clock-service
       - presence-service
       - employee-service
+      - analytics-service
+
+  # Carga los datos de demostración una vez y termina (no hace nada si ya están).
+  seed:
+    image: curlimages/curl:latest
+    entrypoint: [ "sh", "/seed/seed.sh" ]
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-cambiame123}
+    volumes:
+      - "./seed:/seed:ro"
+    depends_on:
+      - nginx
 
 volumes:
   mysql_data:

@@ -215,3 +215,5 @@ input[name="code"] { text-align: center; font-size: 1.6rem; letter-spacing: .3em
 .punches { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .punches th { text-align: left; font-weight: 500; font-size: .85rem; color: var(--muted); }
 .punches th, .punches td { padding: 6px 8px; border-bottom: 1px solid var(--beige-dark); }
+
+.scroll-x { overflow-x: auto; }

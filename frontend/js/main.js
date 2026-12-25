@@ -7,6 +7,7 @@ import {httpPresence} from "./adapters/http/httpPresence.js";
 import {httpClockCodes} from "./adapters/http/httpClockCodes.js";
 import {httpPunching} from "./adapters/http/httpPunching.js";
 import {desktopQrReader} from "./adapters/local/qrReader.js";
+import {httpAnalytics} from "./adapters/http/httpAnalytics.js";
 import {browserSessionStore} from "./adapters/browser/sessionStore.js";
 import {sessionUseCases} from "./application/session.js";
 import {sectionsFor} from "./application/sections.js";
@@ -19,6 +20,7 @@ import {myProfileView} from "./ui/views/myProfile.js";
 import {teamView} from "./ui/views/team.js";
 import {clockCodeView} from "./ui/views/clockCode.js";
 import {punchView} from "./ui/views/punch.js";
+import {summaryView} from "./ui/views/summary.js";
 import {loginView} from "./ui/views/login.js";
 import {registerView} from "./ui/views/register.js";
 import {organizationsView} from "./ui/views/organizations.js";
@@ -34,7 +36,9 @@ const presence = httpPresence(http);
 const codes = httpClockCodes(http);
 const punching = httpPunching(http);
 const qrReader = desktopQrReader();
+const analytics = httpAnalytics(http);
 const VIEWS = {
+    summary: summaryView,
     punch: punchView,
     "my-day": myDayView, "my-schedule": myScheduleView, "my-profile": myProfileView,
     "clock-code": clockCodeView, team: teamView, members: peopleView, schedules: schedulesView
@@ -72,7 +76,7 @@ function viewFor(route) {
     if (!section) return menuView({organization, onSignOut});
     const view = VIEWS[section.id];
     return view
-        ? view({organization, personId: current.personId, people, schedules, presence, codes, punching, qrReader, navigate, onSignOut, onExpired})
+        ? view({organization, personId: current.personId, people, schedules, presence, codes, punching, qrReader, analytics, navigate, onSignOut, onExpired})
         : pendingSectionView({organization, onSignOut}, section);
 }
 
