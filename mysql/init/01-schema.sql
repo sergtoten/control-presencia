@@ -132,5 +132,6 @@ CREATE TABLE employees (
     hire_date           DATE            NOT NULL,
     PRIMARY KEY (organization_id, person_id),
     FOREIGN KEY (person_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+    FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+    UNIQUE (organization_id, employee_number)
 );

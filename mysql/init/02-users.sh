@@ -32,6 +32,5 @@ GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.incidents TO 'presence'@'%';
 
 CREATE USER 'employee'@'%' IDENTIFIED BY '${EMPLOYEE_DB_PASSWORD}';
 GRANT SELECT, INSERT, UPDATE ON ${MYSQL_DATABASE}.employees TO 'employee'@'%';
-GRANT SELECT (dni, name, email) ON ${MYSQL_DATABASE}.users TO 'employee'@'%';
-
+GRANT SELECT (id, dni, name, email) ON ${MYSQL_DATABASE}.users TO 'employee'@'%';
 SQL
