@@ -137,6 +137,40 @@ services:
       schedule-service:
         condition: service_started
 
+  employee-service:
+    build: ./employee-service
+    environment:
+      DB_URL: jdbc:mysql://mysql-db:3306/${MYSQL_DATABASE}
+      DB_USER: employee
+      DB_PASSWORD: ${EMPLOYEE_DB_PASSWORD:?falta EMPLOYEE_DB_PASSWORD en .env}
+      ORGANIZATION_URL: http://organization-service:8084
+      LOG_DIR: /logs
+      LAKE_DIR: /datalake
+    volumes:
+      - "./logs:/logs"
+      - datalake-data:/datalake
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      organization-service:
+        condition: service_started
+
+  nginx:
+    image: nginx:stable
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - "./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro"
+      - "./nginx/snippets:/etc/nginx/snippets:ro"
+    depends_on:
+      - register-service
+      - login-service
+      - organization-service
+      - schedule-service
+      - clock-service
+      - presence-service
+      - employee-service
+
 volumes:
   mysql_data:
   datalake-data:
