@@ -16,7 +16,7 @@ record Settings(int port, String dbUrl, String dbUser, String dbPassword, File l
                 requiredEnv("ORGANIZATION_URL"),
                 requiredEnv("CLOCK_URL"),
                 requiredEnv("SCHEDULE_URL"),
-                ZoneId.of(envOrDefault("TIME_ZONE", "Europe/Madrid")));
+                ZoneId.of(envOrDefault("TIME_ZONE", "Atlantic/Canary")));
     }
 
     private static String envOrDefault(String name, String defaultValue) {

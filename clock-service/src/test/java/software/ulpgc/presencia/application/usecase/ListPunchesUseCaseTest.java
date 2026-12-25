@@ -43,11 +43,11 @@ class ListPunchesUseCaseTest {
     }
 
     @Test
-    void daysStartAtMidnightInMadrid() {
-        punched("2027-01-04T22:59:00Z");
-        punched("2027-01-04T23:00:00Z");
-        punched("2027-01-05T23:00:00Z");
-        assertThat(instants(list(EMPLOYEE, "2027-01-05", "2027-01-05"))).containsExactly("2027-01-04T23:00:00Z");
+    void daysStartAtMidnightInTheCanaryIslands() {
+        punched("2027-01-04T23:59:00Z");
+        punched("2027-01-05T00:00:00Z");
+        punched("2027-01-06T00:00:00Z");
+        assertThat(instants(list(EMPLOYEE, "2027-01-05", "2027-01-05"))).containsExactly("2027-01-05T00:00:00Z");
     }
 
     @Test

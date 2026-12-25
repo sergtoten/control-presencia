@@ -19,7 +19,7 @@ import java.time.ZoneId;
 import java.util.Optional;
 
 public class ListPunchesUseCase implements UseCase {
-    private static final ZoneId ZONE = ZoneId.of("Europe/Madrid");
+    private static final ZoneId ZONE = ZoneId.of("Atlantic/Canary");
     private final MembershipDirectory directory;
     private final PunchStore punchStore;
 
