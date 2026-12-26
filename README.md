@@ -32,7 +32,6 @@ y adaptadores para HTTP, persistencia y el resto del mundo exterior. Todo el sis
 
 ## Índice
 
-- [Capturas del proyecto](#capturas-del-proyecto)
 - [Cómo compilar y ejecutar](#cómo-compilar-y-ejecutar)
 - [Servicios y puertos](#servicios-y-puertos)
 - [Configuración y datos](#configuración-y-datos)
@@ -47,28 +46,9 @@ y adaptadores para HTTP, persistencia y el resto del mundo exterior. Todo el sis
 - [Tests](#tests)
 - [Verificación realizada](#verificación-realizada)
 - [Límites conocidos](#límites-conocidos)
+- [Capturas del proyecto](#capturas-del-proyecto)
 - [Dependencias y versión de JDK](#dependencias-y-versión-de-jdk)
 - [Estructura de la entrega](#estructura-de-la-entrega)
-
-## Capturas del proyecto
-
-<img width="1351" height="683" alt="image" src="https://github.com/user-attachments/assets/8412e4bf-01c2-406f-a18e-317fbf4c7b24" />
-<img width="1364" height="667" alt="image" src="https://github.com/user-attachments/assets/576df2b9-ad5e-4bdc-80d9-7a48e4e790e5" />
-<img width="1357" height="682" alt="image" src="https://github.com/user-attachments/assets/ae595c82-02f4-4ef9-b529-38ab9aee3322" />
-<img width="1350" height="674" alt="image" src="https://github.com/user-attachments/assets/fd5daea2-ce58-4208-b86f-1c0f0b66f070" />
-<img width="1349" height="668" alt="image" src="https://github.com/user-attachments/assets/07b119a3-dbfc-4944-8db7-3989bf561770" />
-<img width="1311" height="612" alt="image" src="https://github.com/user-attachments/assets/57ca286b-9178-472d-a464-242b47467bad" />
-<img width="1349" height="675" alt="image" src="https://github.com/user-attachments/assets/eff806f9-050b-4dd8-8a61-18a5bb144fec" />
-<img width="1349" height="621" alt="image" src="https://github.com/user-attachments/assets/73acdfc4-171d-484d-b443-9a9d1bd0103b" />
-<img width="1350" height="628" alt="image" src="https://github.com/user-attachments/assets/869f788c-3c80-408c-8de8-25903d786c55" />
-<img width="1338" height="628" alt="image" src="https://github.com/user-attachments/assets/e54652d2-f0eb-4d6e-b639-f7ae2a29aef8" />
-<img width="1342" height="629" alt="image" src="https://github.com/user-attachments/assets/a9d21457-5379-4251-ba03-d33056f4aeb1" />
-<img width="1353" height="627" alt="image" src="https://github.com/user-attachments/assets/2cce283f-8407-4650-a878-13535e98b6ba" />
-<img width="1340" height="485" alt="image" src="https://github.com/user-attachments/assets/a426c752-ce97-4a8a-911c-0cc436adaa4f" />
-<img width="1346" height="629" alt="image" src="https://github.com/user-attachments/assets/c4e2ca17-549c-4ba8-a72e-1cc25a3a47d1" />
-<img width="1343" height="634" alt="image" src="https://github.com/user-attachments/assets/0a169023-a28f-4bc6-a300-2feaee78b81d" />
-<img width="643" height="229" alt="image" src="https://github.com/user-attachments/assets/5893d995-67bf-489c-b54d-2bfceccff178" />
-<img width="1357" height="518" alt="image" src="https://github.com/user-attachments/assets/4e7f18b1-9442-4052-8dfc-4d73ad2c0260" />
 
 ## Cómo compilar y ejecutar
 
@@ -600,6 +580,26 @@ escritorio no tienen pruebas automáticas.
 - La pantalla de horarios solo puede deshacer las excepciones añadidas en esa visita (no hay ruta para listarlas).
 - El lanzador, la aplicación de escritorio desde la web y los scripts `.cmd` solo existen para Windows.
 - El frontend y la aplicación de escritorio no tienen tests automáticos.
+
+## Capturas del proyecto
+
+<img width="1351" height="683" alt="image" src="https://github.com/user-attachments/assets/8412e4bf-01c2-406f-a18e-317fbf4c7b24" />
+<img width="1364" height="667" alt="image" src="https://github.com/user-attachments/assets/576df2b9-ad5e-4bdc-80d9-7a48e4e790e5" />
+<img width="1357" height="682" alt="image" src="https://github.com/user-attachments/assets/ae595c82-02f4-4ef9-b529-38ab9aee3322" />
+<img width="1350" height="674" alt="image" src="https://github.com/user-attachments/assets/fd5daea2-ce58-4208-b86f-1c0f0b66f070" />
+<img width="1349" height="668" alt="image" src="https://github.com/user-attachments/assets/07b119a3-dbfc-4944-8db7-3989bf561770" />
+<img width="1311" height="612" alt="image" src="https://github.com/user-attachments/assets/57ca286b-9178-472d-a464-242b47467bad" />
+<img width="1349" height="675" alt="image" src="https://github.com/user-attachments/assets/eff806f9-050b-4dd8-8a61-18a5bb144fec" />
+<img width="1349" height="621" alt="image" src="https://github.com/user-attachments/assets/73acdfc4-171d-484d-b443-9a9d1bd0103b" />
+<img width="1350" height="628" alt="image" src="https://github.com/user-attachments/assets/869f788c-3c80-408c-8de8-25903d786c55" />
+<img width="1338" height="628" alt="image" src="https://github.com/user-attachments/assets/e54652d2-f0eb-4d6e-b639-f7ae2a29aef8" />
+<img width="1342" height="629" alt="image" src="https://github.com/user-attachments/assets/a9d21457-5379-4251-ba03-d33056f4aeb1" />
+<img width="1353" height="627" alt="image" src="https://github.com/user-attachments/assets/2cce283f-8407-4650-a878-13535e98b6ba" />
+<img width="1340" height="485" alt="image" src="https://github.com/user-attachments/assets/a426c752-ce97-4a8a-911c-0cc436adaa4f" />
+<img width="1346" height="629" alt="image" src="https://github.com/user-attachments/assets/c4e2ca17-549c-4ba8-a72e-1cc25a3a47d1" />
+<img width="1343" height="634" alt="image" src="https://github.com/user-attachments/assets/0a169023-a28f-4bc6-a300-2feaee78b81d" />
+<img width="643" height="229" alt="image" src="https://github.com/user-attachments/assets/5893d995-67bf-489c-b54d-2bfceccff178" />
+<img width="1357" height="518" alt="image" src="https://github.com/user-attachments/assets/4e7f18b1-9442-4052-8dfc-4d73ad2c0260" />
 
 ## Dependencias y versión de JDK
 
