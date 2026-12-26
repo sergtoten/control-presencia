@@ -139,7 +139,8 @@ La aplicación de escritorio abre además el puerto `127.0.0.1:47613` mientras l
   a `stop.cmd`, a `docker compose down` y a reiniciar el equipo.
 - Cada servicio se configura con variables de entorno: `PORT`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, `LAKE_DIR` y, según
   el servicio, `ORGANIZATION_URL`, `CLOCK_URL`, `SCHEDULE_URL` y `TIME_ZONE` (por defecto `Atlantic/Canary`).
-- Los registros de cada servicio salen por consola: `docker compose logs <servicio>`.
+- Los registros de cada servicio salen por consola (`docker compose logs <servicio>`) y se guardan en la carpeta `logs/`,
+  un fichero por servicio y día.
 
 ## Tipos de horario
 
@@ -161,7 +162,8 @@ excepción personal, después excepción general (solo afecta a quien trabaja es
 
 - Un turno que cruza la medianoche pertenece al día en que empieza.
 - Hay un margen de **10 minutos**; superado, el retraso se cuenta desde el inicio del tramo.
-- La salida anticipada se calcula cuando el tramo ha terminado; un tramo sin fichar cuenta entero.
+- La salida anticipada se calcula cuando el tramo ha terminado; un tramo sin fichar cuenta entero. Si la primera
+  entrada del día llega cuando el tramo ya ha acabado, el tramo cuenta entero como retraso.
 - Las horas trabajadas son la suma de las parejas entrada-salida.
 - Estados del día: `NOT_STARTED`, `ABSENT`, `PRESENT`, `PENDING_EXIT`, `MISSING_EXIT` (una hora después del fin del
   tramo sin fichar la salida) y `NOT_SCHEDULED`.
@@ -511,6 +513,9 @@ mvn -f schedule-service/pom.xml test
 mvn -f clock-service/pom.xml test
 mvn -f presence-service/pom.xml test
 mvn -f employee-service/pom.xml test
+mvn -f analytics-service/pom.xml test
+mvn -f clock-app/pom.xml test
+node --test "frontend/test/*.test.js"
 ```
 
 Los tests de los servicios también se ejecutan al construir sus imágenes de Docker: si alguno falla, no hay imagen.
@@ -519,11 +524,12 @@ Los tests de los servicios también se ejecutan al construir sus imágenes de Do
 
 ### Pruebas automatizadas
 
-Resultado: **412 pruebas, todas en verde** (43 en `register-service`, 46 en `login-service`, 96 en
-`organization-service`, 162 en `schedule-service`, 30 en `clock-service`, 32 en `presence-service` y 3 en
-`employee-service`). Cubren las reglas de cada tipo de horario, los casos de uso con dobles en memoria y reloj fijo, el
-cálculo de presencia, las rutas y los eventos. `analytics-service`, los almacenes MySQL, el frontend y la aplicación de
-escritorio no tienen pruebas automáticas.
+Resultado: **435 pruebas, todas en verde** (43 en `register-service`, 46 en `login-service`, 96 en
+`organization-service`, 162 en `schedule-service`, 30 en `clock-service`, 35 en `presence-service`, 8 en
+`employee-service`, 9 en `analytics-service`, 2 en la aplicación de escritorio y 4 en el frontend). Cubren las reglas
+de cada tipo de horario, los casos de uso con dobles en memoria y reloj fijo, el cálculo de presencia, la numeración de
+empleados, las rutas, los eventos y los resúmenes. Los almacenes MySQL y las pantallas (web y de escritorio) no tienen
+pruebas automáticas.
 
 ### Comprobaciones manuales
 
@@ -537,11 +543,15 @@ escritorio no tienen pruebas automáticas.
 | Horarios | Crear los cuatro tipos, asignar en lote, solapar y marcar un festivo | Aviso de solape; el festivo no tiene tramos |
 | Fichaje | Entrada y salida por la web y por la aplicación de escritorio; QR generado y leído | Fichaje registrado y visible en la consulta |
 | Consulta | Jornada, equipo e incidencias como administrador y como empleado | Cada uno ve lo que le corresponde |
+| Persistencia al reiniciar | Fichar, `docker compose down`, `docker compose up -d` y volver a consultar | Fichajes, horarios, asignaciones e incidencias iguales que antes |
+| Fichaje incoherente | Salida sin entrada previa y entrada repetida | `409` en los dos casos |
+| Persona inexistente | Añadir un DNI sin registrar; ficha e incidencia de un identificador que no existe | `404` |
+| Horario no asignado | Asignar un horario que no existe; pedir los tramos de un día sin asignación | `404`; lista vacía |
+| Fecha fuera de periodo y datos incompletos | Informe de más de 31 días; horario sin tipo | `400` |
 
 ## Límites conocidos
 
 **Reglas de cómputo**
-- Un fichaje hecho después de que acabe el tramo no cuenta como retraso: el tramo entero sale como salida anticipada.
 - Una salida olvidada solo se señala (`MISSING_EXIT`); no hay fichajes de corrección y las horas de ese día quedan mal.
 - En horario partido, el estado sigue `PRESENT` aunque no se vuelva al segundo tramo.
 - No hay rotación automática de turnos ni grupos: se asigna persona a persona, en lote.
@@ -549,6 +559,8 @@ escritorio no tienen pruebas automáticas.
 - Un turno o guardia de noche pertenece entero al día en que empieza.
 
 **Fichaje**
+- El informe diario de un identificador que no es miembro responde `200` sin horario si lo pide un administrador o
+  responsable, en lugar de `404`.
 - El código es compartido por la organización y puede usarlo cualquiera que lo reciba durante sus 60 segundos.
 - El origen (`CODE`/`QR`) lo declara el cliente. No hay verificación de ubicación.
 - La cámara virtual captura la pantalla mientras el lector está abierto. La biblioteca `webcam-capture` es antigua y la
@@ -579,7 +591,7 @@ escritorio no tienen pruebas automáticas.
 **Funcionalidad**
 - La pantalla de horarios solo puede deshacer las excepciones añadidas en esa visita (no hay ruta para listarlas).
 - El lanzador, la aplicación de escritorio desde la web y los scripts `.cmd` solo existen para Windows.
-- El frontend y la aplicación de escritorio no tienen tests automáticos.
+- Las pantallas de la web y de la aplicación de escritorio no tienen tests automáticos.
 
 ## Capturas del proyecto
 

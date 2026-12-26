@@ -58,7 +58,13 @@ public class Punctuality {
                 .orElse(false);
     }
 
+    // Arriving once the slot is over is being late for all of it, not leaving it early.
+    private static boolean arrivedAfter(Window window, Spans spans) {
+        return !spans.isEmpty() && spans.values().stream().noneMatch(span -> span.in().isBefore(window.end()));
+    }
+
     private static Duration retardationIn(Window window, Spans spans) {
+        if (arrivedAfter(window, spans)) return Duration.between(window.start(), window.end());
         return spans.overlapping(window.start(), window.end()).stream()
                 .findFirst()
                 .filter(span -> span.in().isAfter(window.start().plus(GRACE_PERIOD)))
@@ -67,6 +73,7 @@ public class Punctuality {
     }
 
     private static Duration earlyDepartureIn(Window window, Spans spans) {
+        if (arrivedAfter(window, spans)) return Duration.ZERO;
         List<Spans.Span> inWindow = spans.overlapping(window.start(), window.end());
         if (inWindow.isEmpty()) return Duration.between(window.start(), window.end());
         if (inWindow.stream().anyMatch(span -> span.out().isEmpty())) return Duration.ZERO;

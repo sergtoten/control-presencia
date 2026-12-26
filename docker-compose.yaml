@@ -162,8 +162,10 @@ services:
       DB_USER: analytics
       DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:?falta ANALYTICS_DB_PASSWORD en .env}
       ORGANIZATION_URL: http://organization-service:8084
+      LOG_DIR: /logs
       LAKE_DIR: /datalake
     volumes:
+      - "./logs:/logs"
       - datalake-data:/datalake:ro
     depends_on:
       mysql-db:

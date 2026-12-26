@@ -183,6 +183,31 @@ class PresenceRulesTest {
         assertThat(report.earlyDeparture()).isZero();
     }
 
+    @Test
+    void arrivingAfterTheSlotEndedIsDelayForTheWholeSlot() {
+        DayReport report = evaluate(OFFICE, List.of(in("16:00"), out("17:00")), at("18:00"));
+
+        assertThat(report.retardation()).isEqualTo(Duration.ofHours(7));
+        assertThat(report.earlyDeparture()).isZero();
+        assertThat(report.workingHours()).isEqualTo(Duration.ofHours(1));
+    }
+
+    @Test
+    void comingOnlyInTheAfternoonIsBeingLateForTheMorning() {
+        DayReport report = evaluate(SPLIT, List.of(in("17:00"), out("21:00")), at("22:00"));
+
+        assertThat(report.retardation()).isEqualTo(Duration.ofHours(4));
+        assertThat(report.earlyDeparture()).isZero();
+    }
+
+    @Test
+    void neverComingCountsAsEarlyDepartureAndNotAsDelay() {
+        DayReport report = evaluate(OFFICE, List.of(), at("18:00"));
+
+        assertThat(report.retardation()).isZero();
+        assertThat(report.earlyDeparture()).isEqualTo(Duration.ofHours(7));
+    }
+
     private static DayReport evaluate(List<ExpectedSlot> slots, List<Punch> punches, Instant now) {
         return PresenceRules.evaluate("person", DAY, slots, punches, now, ZONE);
     }
