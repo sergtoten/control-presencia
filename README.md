@@ -550,7 +550,10 @@ persona lo teclea o lo lee con la cámara, desde la web o desde la aplicación d
 **Por qué mejora el trabajo.** Obliga a estar donde se enseña el código, sin pedir la ubicación ni instalar nada en el
 móvil.
 
-**Cómo está hecho.** Solo administradores y responsables pueden generarlo. La web no accede a la cámara: abre la
+**Cómo está hecho.** Solo administradores y responsables pueden generarlo. El enunciado pide tres frontends, que
+cubre la web; la aplicación de escritorio es un añadido: un segundo cliente que usa el mismo contrato HTTP sin cambiar
+el backend. La web dibuja el QR con código propio (`qrCode.js`, sin bibliotecas) y la aplicación lo genera y lo lee
+con ZXing; no se usa ninguna API externa. La web no accede a la cámara: abre la
 aplicación de escritorio (`clockin-qr://`), que lee el QR de la pantalla o de la cámara y entrega el código por
 `127.0.0.1:47613`, respondiendo solo al origen de la web. El fichaje guarda si fue por código o por QR.
 
