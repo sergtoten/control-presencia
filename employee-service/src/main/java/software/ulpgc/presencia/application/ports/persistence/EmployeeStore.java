@@ -2,6 +2,7 @@ package software.ulpgc.presencia.application.ports.persistence;
 
 import software.ulpgc.presencia.application.model.Employee;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface EmployeeStore {
@@ -10,4 +11,6 @@ public interface EmployeeStore {
     boolean save(Employee employee);
 
     Optional<Employee> findBy(String personId, String organizationId);
+
+    List<String> numbersOf(String organizationId);
 }

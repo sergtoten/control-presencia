@@ -7,7 +7,7 @@ const roleOptions = current => Object.entries(ROLE_NAMES).reverse().map(([value,
 
 const RECORD_FIELDS = [
     ["position", "Cargo", {maxlength: 100}],
-    ["employeeNumber", "Número de empleado", {maxlength: 30}],
+    ["employeeNumber", "Número de empleado (opcional)", {maxlength: 30, required: false, placeholder: "Automático"}],
     ["workplace", "Centro de trabajo", {maxlength: 100}],
     ["contractType", "Tipo de contrato", {maxlength: 30}],
     ["hireDate", "Fecha de alta", {type: "date"}]

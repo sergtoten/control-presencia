@@ -52,6 +52,7 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Número de empleado automático (26 dic, Claude a petición del usuario):** si el campo llega vacío se asigna `E-001`, `E-002`… por organización (`EmployeeNumbering`), o se conserva el que tenía; uno escrito se respeta (409 si está repetido). Cambian `SaveEmployeeUseCase`, `EmployeeStore` (`numbersOf`), la web, `seed.sh` y el README. Probado por la API (dejó la organización "Prueba numeracion" en la BD de desarrollo). **Sin tests** de la numeración.
 - **Scripts en inglés y README (26 dic, Claude a petición del usuario):** `fichar.cmd` → `clock-in.cmd`, `activar-boton-fichaje.cmd` → `enable-clock-button.cmd`, enlaces `clockin://` y `clockin-qr://` (sustituyen a los nombres en español de los puntos siguientes), mensajes y comentarios en inglés. README escrito siguiendo el de chess; 412 tests en verde. **Falta:** las capturas, volver a ejecutar `start.cmd` (registra los enlaces nuevos) y probar desde un clon limpio.
 
 - **Idea propia (25 dic, elegida por el usuario; hecha por Claude): informes mensuales exportables.** Botón **Exportar a CSV** en **Resumen** (`;` y UTF-8 con marca, para Excel en español), sobre los marts de `analytics-service`. Explicarlo en el README.

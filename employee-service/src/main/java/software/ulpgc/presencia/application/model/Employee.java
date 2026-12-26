@@ -11,4 +11,8 @@ public record Employee(
         String workplace,
         String contractType,
         LocalDate hireDate
-)  {}
+)  {
+    public Employee withNumber(String number) {
+        return new Employee(personId, organizationId, position, number, workplace, contractType, hireDate);
+    }
+}

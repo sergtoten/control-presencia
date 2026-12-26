@@ -385,6 +385,9 @@ miembro de la organización o tu rol no lo permite (en las rutas de miembros, no
 | `POST /api/login` | `identifier` (DNI o correo), `password` | `200` `{"token", "personId"}` | `400` · `401` credenciales incorrectas |
 | `POST /api/logout` | cabecera `Authorization` | `200` `{"status"}` | `401` |
 
+El `dni` son 8 números y la letra de control que les corresponde (se admite en minúscula), y la contraseña tiene un
+mínimo de 8 caracteres y un máximo de 72 bytes.
+
 **Organizaciones** (`{o}` = `/api/organizations/{organizationId}`)
 
 | Método y ruta | Quién | Parámetros | Respuesta correcta | Errores |
@@ -445,8 +448,11 @@ assignments=[{"personId":"…","date":"2027-01-01","shift":"Noche"}]          (t
 |---|---|---|---|---|
 | `GET {o}/employees` | A, R | — | `200` lista de fichas | — |
 | `GET {o}/employees/{personId}` | propio o A/R | — | `200` ficha (el DNI solo lo ven A y la propia persona) | `404` |
-| `PUT {o}/employees/{personId}` | A | `position`, `employeeNumber`, `workplace`, `contractType`, `hireDate` | `200` ficha | `404` · `409` número de empleado repetido |
+| `PUT {o}/employees/{personId}` | A | `position`, `employeeNumber` (opcional), `workplace`, `contractType`, `hireDate` | `200` ficha | `404` · `409` número de empleado repetido |
 | `GET {o}/analytics` | A, R | `from`, `to` (máximo 366 días) | `200` `{attendance, activity, incidents}` | `400` |
+
+El **número de empleado** se asigna solo (`E-001`, `E-002`… en cada organización) si se deja vacío; también se puede
+escribir uno propio. Al editar una ficha sin indicarlo, se conserva el que tenía.
 
 ## Tipos de horario
 
@@ -572,6 +578,7 @@ lanzador convierte la ejecución desde una copia limpia en un único gesto, y mu
 - Una salida olvidada solo se señala (`MISSING_EXIT`); no hay fichajes de corrección y las horas de ese día quedan mal.
 - En horario partido, el estado sigue `PRESENT` aunque no se vuelva al segundo tramo.
 - No hay rotación automática de turnos ni grupos: se asigna persona a persona, en lote.
+- Las personas y sus fichas se dan de alta una a una; no hay importación desde CSV.
 - Un turno o guardia de noche pertenece entero al día en que empieza.
 
 **Fichaje**
@@ -595,6 +602,8 @@ lanzador convierte la ejecución desde una copia limpia en un único gesto, y mu
 **Seguridad y privacidad**
 - Solo HTTP, porque todo corre en local. No hay límite de intentos de inicio de sesión.
 - El correo no se verifica.
+- Solo se admite DNI, no NIE; y se comprueba la letra de control, no que el documento exista ni que sea de quien se
+  registra.
 - El token se guarda en `sessionStorage` del navegador.
 - Un responsable ve la presencia de todos los miembros. En un uso real habría que informar a la plantilla y limitar
   quién ve cada dato (RGPD).

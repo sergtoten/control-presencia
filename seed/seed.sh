@@ -58,16 +58,16 @@ for dni in 20000003P 20000004D 20000005X 20000006B; do
     request POST "$O/members" "dni=$dni" role=EMPLOYEE >/dev/null
 done
 
-# record PERSON position number workplace contract
+# record PERSON position workplace contract ; the employee number is assigned by the system
 record() {
-    request PUT "$O/employees/$1" "position=$2" "employeeNumber=$3" "workplace=$4" "contractType=$5" hireDate=2026-01-12 >/dev/null
+    request PUT "$O/employees/$1" "position=$2" "workplace=$3" "contractType=$4" hireDate=2026-01-12 >/dev/null
 }
-record "$ADMIN"      "Directora"           E-001 "Oficina central"  Indefinido
-record "$MANAGER"    "Jefe de equipo"      E-002 "Oficina central"  Indefinido
-record "$OFFICE"     "Administrativa"      E-003 "Oficina central"  Indefinido
-record "$RESTAURANT" "Camarero"            E-004 "Restaurante"      Temporal
-record "$SHIFTS"     "Enfermera"           E-005 "Hospital"         Indefinido
-record "$GUARD"      "Medico de guardia"   E-006 "Hospital"         Interinidad
+record "$ADMIN"      "Directora"           "Oficina central"  Indefinido
+record "$MANAGER"    "Jefe de equipo"      "Oficina central"  Indefinido
+record "$OFFICE"     "Administrativa"      "Oficina central"  Indefinido
+record "$RESTAURANT" "Camarero"            "Restaurante"      Temporal
+record "$SHIFTS"     "Enfermera"           "Hospital"         Indefinido
+record "$GUARD"      "Medico de guardia"   "Hospital"         Interinidad
 
 WEEKDAYS='["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY"]'
 # schedule name type days slots -> scheduleId
