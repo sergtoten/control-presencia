@@ -30,6 +30,46 @@ El sistema está dividido en piezas independientes con contratos explícitos ent
 El backend sigue una arquitectura hexagonal: dominio y casos de uso en el centro, puertos definidos por la aplicación
 y adaptadores para HTTP, persistencia y el resto del mundo exterior. Todo el sistema se levanta con Docker Compose.
 
+## Índice
+
+- [Capturas del proyecto](#capturas-del-proyecto)
+- [Cómo compilar y ejecutar](#cómo-compilar-y-ejecutar)
+- [Servicios y puertos](#servicios-y-puertos)
+- [Configuración y datos](#configuración-y-datos)
+- [Tipos de horario](#tipos-de-horario)
+- [Arquitectura de sistemas](#arquitectura-de-sistemas)
+- [Arquitectura hexagonal del backend](#arquitectura-hexagonal-del-backend)
+- [Arquitectura hexagonal ligera del frontend](#arquitectura-hexagonal-ligera-del-frontend)
+- [Diagramas](#diagramas)
+- [Contrato de comunicación](#contrato-de-comunicación)
+- [Modelo de datos](#modelo-de-datos)
+- [Ideas propias](#ideas-propias)
+- [Tests](#tests)
+- [Verificación realizada](#verificación-realizada)
+- [Límites conocidos](#límites-conocidos)
+- [Dependencias y versión de JDK](#dependencias-y-versión-de-jdk)
+- [Estructura de la entrega](#estructura-de-la-entrega)
+
+## Capturas del proyecto
+
+<img width="1351" height="683" alt="image" src="https://github.com/user-attachments/assets/8412e4bf-01c2-406f-a18e-317fbf4c7b24" />
+<img width="1364" height="667" alt="image" src="https://github.com/user-attachments/assets/576df2b9-ad5e-4bdc-80d9-7a48e4e790e5" />
+<img width="1357" height="682" alt="image" src="https://github.com/user-attachments/assets/ae595c82-02f4-4ef9-b529-38ab9aee3322" />
+<img width="1350" height="674" alt="image" src="https://github.com/user-attachments/assets/fd5daea2-ce58-4208-b86f-1c0f0b66f070" />
+<img width="1349" height="668" alt="image" src="https://github.com/user-attachments/assets/07b119a3-dbfc-4944-8db7-3989bf561770" />
+<img width="1311" height="612" alt="image" src="https://github.com/user-attachments/assets/57ca286b-9178-472d-a464-242b47467bad" />
+<img width="1349" height="675" alt="image" src="https://github.com/user-attachments/assets/eff806f9-050b-4dd8-8a61-18a5bb144fec" />
+<img width="1349" height="621" alt="image" src="https://github.com/user-attachments/assets/73acdfc4-171d-484d-b443-9a9d1bd0103b" />
+<img width="1350" height="628" alt="image" src="https://github.com/user-attachments/assets/869f788c-3c80-408c-8de8-25903d786c55" />
+<img width="1338" height="628" alt="image" src="https://github.com/user-attachments/assets/e54652d2-f0eb-4d6e-b639-f7ae2a29aef8" />
+<img width="1342" height="629" alt="image" src="https://github.com/user-attachments/assets/a9d21457-5379-4251-ba03-d33056f4aeb1" />
+<img width="1353" height="627" alt="image" src="https://github.com/user-attachments/assets/2cce283f-8407-4650-a878-13535e98b6ba" />
+<img width="1340" height="485" alt="image" src="https://github.com/user-attachments/assets/a426c752-ce97-4a8a-911c-0cc436adaa4f" />
+<img width="1346" height="629" alt="image" src="https://github.com/user-attachments/assets/c4e2ca17-549c-4ba8-a72e-1cc25a3a47d1" />
+<img width="1343" height="634" alt="image" src="https://github.com/user-attachments/assets/0a169023-a28f-4bc6-a300-2feaee78b81d" />
+<img width="643" height="229" alt="image" src="https://github.com/user-attachments/assets/5893d995-67bf-489c-b54d-2bfceccff178" />
+<img width="1357" height="518" alt="image" src="https://github.com/user-attachments/assets/4e7f18b1-9442-4052-8dfc-4d73ad2c0260" />
+
 ## Cómo compilar y ejecutar
 
 **Requisitos:** Docker Desktop (o Docker con Compose v2) en marcha. Para el sistema y la web no hace falta nada más,
@@ -121,102 +161,84 @@ La aplicación de escritorio abre además el puerto `127.0.0.1:47613` mientras l
   el servicio, `ORGANIZATION_URL`, `CLOCK_URL`, `SCHEDULE_URL` y `TIME_ZONE` (por defecto `Atlantic/Canary`).
 - Los registros de cada servicio salen por consola: `docker compose logs <servicio>`.
 
-## Tests
+## Tipos de horario
 
-No hay `pom.xml` raíz: cada módulo es independiente y se compila y prueba por separado (JDK 27 y Maven).
+Un horario es una plantilla reutilizable. Se asigna a una o varias personas a la vez: por **periodo** (desde-hasta) o
+por **día** concreto. Cada tipo tiene una clase que implementa `ScheduleRule` y decide qué tramos son válidos, qué
+asignación admite y qué se espera cada día.
 
-```bash
-mvn -f register-service/pom.xml test
-mvn -f login-service/pom.xml test
-mvn -f organization-service/pom.xml test
-mvn -f schedule-service/pom.xml test
-mvn -f clock-service/pom.xml test
-mvn -f presence-service/pom.xml test
-mvn -f employee-service/pom.xml test
+| Tipo | Regla | Ejemplo de la demostración | Tramos válidos | Asignación |
+|---|---|---|---|---|
+| Corrido (`CONTINUOUS`) | `ContinuousRule` | Oficina, lunes a viernes 08:00–15:00 | Uno, con días de la semana | Por periodo |
+| Partido (`SPLIT`) | `SplitRule` | Restaurante, martes a sábado 10:00–14:00 y 17:00–21:00 | Dos o más, sin solapes ni cruzar medianoche | Por periodo |
+| Turnos (`SHIFTS`) | `ShiftRule` | Hospital: mañana 07–15, tarde 15–23, noche 23–07 | Turnos con nombre distinto, sin días fijos | Por día, indicando el turno |
+| Guardia (`ON_CALL`) | `OnCallRule` | Hospital: 24 horas desde las 08:00 | Uno de 24 horas | Por día |
+
+**Excepciones.** Sustituyen los tramos de un día (sin tramos, es un festivo o un día libre). La prioridad es:
+excepción personal, después excepción general (solo afecta a quien trabaja ese día) y por último el horario.
+
+**Cálculo de presencia** (`presence-service`):
+
+- Un turno que cruza la medianoche pertenece al día en que empieza.
+- Hay un margen de **10 minutos**; superado, el retraso se cuenta desde el inicio del tramo.
+- La salida anticipada se calcula cuando el tramo ha terminado; un tramo sin fichar cuenta entero.
+- Las horas trabajadas son la suma de las parejas entrada-salida.
+- Estados del día: `NOT_STARTED`, `ABSENT`, `PRESENT`, `PENDING_EXIT`, `MISSING_EXIT` (una hora después del fin del
+  tramo sin fichar la salida) y `NOT_SCHEDULED`.
+- Tipos de incidencia: `JUSTIFIED_ABSENCE`, `JUSTIFIED_DELAY`, `MISSING_CLOCK_OUT` y `OTHER`.
+
+## Arquitectura de sistemas
+
+### Componentes
+
+```mermaid
+flowchart LR
+    W["Navegador<br/>(HTML + JS)"] -->|HTTP| N["nginx :8080<br/>web y pasarela"]
+    D["clock-app<br/>(Swing)"] -->|HTTP| N
+
+    N -->|"/api/register"| RS[register]
+    N -->|"/api/login · /api/logout"| LS[login]
+    N -. "auth_request: GET /session" .-> LS
+    N -->|"con sesión"| OS[organization]
+    N -->|"con sesión"| SS[schedule]
+    N -->|"con sesión"| CS[clock]
+    N -->|"con sesión"| PS[presence]
+    N -->|"con sesión"| ES[employee]
+    N -->|"con sesión"| AS[analytics]
+
+    SS -->|rol| OS
+    CS -->|rol| OS
+    ES -->|rol| OS
+    PS -->|rol| OS
+    AS -->|rol| OS
+    PS -->|fichajes| CS
+    PS -->|tramos| SS
+
+    RS & LS & OS & SS & CS & PS & ES & AS --> DB[("MySQL")]
+    RS & LS & OS & SS & CS & PS & ES -->|eventos| DL[("data lake<br/>JSONL")]
+    DL -->|"solo lectura"| AS
 ```
 
-Los tests de los servicios también se ejecutan al construir sus imágenes de Docker: si alguno falla, no hay imagen.
-
-## Dependencias y versión de JDK
-
-### Versión de JDK
-
-- JDK 27
-
-### Dependencias
-
-- **Servicios**: Javalin 7.2.4, Gson 2.15.0, Logback 1.5.18, MySQL Connector/J 26.10.0 y bcrypt 0.10.2 (`register` y
-  `login`); JUnit Jupiter 6.1.3 y AssertJ 3.27.7 (tests).
-- **Aplicación de escritorio**: Gson 2.15.0, ZXing 3.5.3 (generar y leer QR) y webcam-capture 0.3.12 (cámara).
-- **Frontend web**: ninguna. JavaScript nativo.
-- **Docker**: `maven:3-eclipse-temurin-27` (compilación), `eclipse-temurin:27-jre` (ejecución), `nginx:stable`,
-  `mysql:8.4`, `adminer` y `curlimages/curl` (datos de demostración).
-
-## Estructura de la entrega
-
-```
-control-presencia/
-├── start.cmd                   Lanzador de Windows (arranca todo y abre el navegador)
-├── stop.cmd                    Detiene el sistema conservando los datos
-├── clock-in.cmd                Compila y abre la aplicación de escritorio
-├── enable-clock-button.cmd     Permite que la web abra la aplicación de escritorio
-├── docker-compose.yaml         Define los contenedores y los volúmenes
-├── .env.example                Variables de ejemplo (el .env real no se versiona)
-├── mysql/init/                 Tablas (01-schema.sql) y cuentas con permisos mínimos (02-users.sh)
-├── nginx/                      Configuración de la pasarela
-├── seed/                       Datos de demostración
-├── frontend/                   Aplicación web (index.html, css/, js/)
-├── clock-app/                  Aplicación de escritorio (Swing)
-├── register-service/           Alta de personas
-├── login-service/              Inicio y cierre de sesión
-├── organization-service/       Organizaciones, miembros y roles
-├── schedule-service/           Horarios, asignaciones y excepciones
-├── clock-service/              Códigos de fichaje y fichajes
-├── presence-service/           Cumplimiento del horario e incidencias
-├── employee-service/           Fichas de empleado
-├── analytics-service/          Resúmenes a partir del data lake
-└── docs/                       Enunciado, decisiones y estado del proyecto
-```
-
-Los ocho servicios comparten la misma disposición interna:
-
-```
-<servicio>/
-├── pom.xml
-├── Dockerfile
-└── src/
-    ├── main/java/software/ulpgc/presencia/
-    │   ├── Main.java           Arranque: conecta las piezas y publica las rutas
-    │   ├── application/        Dominio y casos de uso (sin frameworks)
-    │   └── infrastructure/     Adaptadores: HTTP, MySQL, ficheros, reloj...
-    └── test/java/              Tests
-```
-
-### Módulos y clases principales
-
-| Módulo | Responsabilidad | Clases principales |
+| Componente | Tecnología | Responsabilidad |
 |---|---|---|
-| `register-service` | Alta de personas | `RegisterUserUseCase`, `User`; `MySqlUserStore`, `BCryptPasswordHasher` |
-| `login-service` | Sesiones | `LoginUseCase`, `LogoutUseCase`, `VerifySessionUseCase`, `Session`; `MySqlSessionStore`, `SecureRandomTokenGenerator` |
-| `organization-service` | Organizaciones y roles | `Organization`, `Membership`, `Role`, `MembershipRules`; `CreateOrganizationUseCase`, `AddMemberUseCase`, `ChangeMemberRoleUseCase`, `RemoveMemberUseCase` |
-| `schedule-service` | Horarios | `Schedule`, `TimeSlot`, `Assignment`, `ScheduleException`; `ContinuousRule`, `SplitRule`, `ShiftRule`, `OnCallRule`, `ExpectedSlotsRules`; `DefineScheduleUseCase`, `AssignScheduleUseCase` |
-| `clock-service` | Fichajes | `Punch`, `ClockCode`, `ClockRules`; `GenerateClockCodeUseCase`, `RecordClockUseCase`, `ListPunchesUseCase` |
-| `presence-service` | Cumplimiento | `PresenceRules`, `Punctuality`, `DayReport`, `Incident`; `DailyReportUseCase`, `PeriodReportUseCase`, `RegisterIncidentUseCase` |
-| `employee-service` | Fichas | `Employee`, `EmployeeAccessRules`; `SaveEmployeeUseCase`, `GetEmployeeUseCase`, `ListEmployeesUseCase` |
-| `analytics-service` | Resúmenes | `MartProjector`, `MartProjection`, `GetAnalyticsUseCase`; `FileEventLog`, `MySqlAnalyticsStore` |
-| `clock-app` | Fichaje de escritorio | `ClockPanel`, `CodePanel`, `ScanDialog`; `HttpPresenceApi`, `ZxingQrImages`, `ScreenCamera`, `WebcamCamera`, `CodeRelay` |
-| `frontend` | Interfaz web | `ui/views/`, `application/`, `adapters/http/` |
+| **Frontend web** | HTML y JavaScript | Fichaje, consulta y administración |
+| **clock-app** | Java 27, Swing | Fichaje de escritorio y lector de QR |
+| **nginx** | `nginx:stable` | Sirve la web, reparte las peticiones y comprueba la sesión |
+| **Ocho servicios** | Java 27, Javalin | Una capacidad de negocio cada uno |
+| **MySQL** | `mysql:8.4` | Una cuenta por servicio con permisos mínimos |
+| **Data lake** | Volumen de Docker | Eventos, de solo añadir |
 
-### Dónde está cada cosa
+### Cómo se identifica a la persona
 
-- **Reglas de cada tipo de horario**: `schedule-service/.../application/domain/rules/`
-- **Cálculo de presencia**: `presence-service/.../application/domain/rules/`
-- **Modelo del dominio**: `<servicio>/.../application/model/`
-- **Casos de uso**: `<servicio>/.../application/usecase/`
-- **Puertos**: `<servicio>/.../application/ports/`
-- **Adaptadores**: `<servicio>/.../infrastructure/adapters/`
-- **Tests**: `<servicio>/src/test/java/`
-- **Código del frontend**: `frontend/js/`
+El cliente nunca envía su identidad: la decide el servidor a partir de la sesión.
+
+1. Al iniciar sesión, `login-service` devuelve un token aleatorio. El cliente lo manda en cada petición con la cabecera
+   `Authorization: Bearer <token>`.
+2. Antes de reenviar una petición protegida, nginx hace una subpetición interna `GET /session` a `login-service`
+   (`auth_request`). Si el token no es válido o ha caducado, responde `401` y la petición no llega al servicio.
+3. Si es válido, nginx añade la cabecera `X-Person-Id`, **sobrescribiendo** cualquiera que envíe el cliente.
+4. El rol depende de la organización: cada servicio lo pide a `organization-service` por una ruta `/internal`, que
+   nginx no expone, y aplica sus propias reglas de permisos.
 
 ## Arquitectura hexagonal del backend
 
@@ -314,60 +336,12 @@ queda en adaptadores que `main.js` crea e inyecta en las pantallas.
 
 El menú solo muestra las secciones del rol, pero **el permiso lo comprueba siempre el backend**.
 
-## Arquitectura de sistemas
+## Diagramas
 
-### Componentes
+**[Ver los diagramas del proyecto](docs/README.md)**: arquitectura general y un diagrama de clases por cada servicio y por
+la aplicación de escritorio.
 
-```mermaid
-flowchart LR
-    W["Navegador<br/>(HTML + JS)"] -->|HTTP| N["nginx :8080<br/>web y pasarela"]
-    D["clock-app<br/>(Swing)"] -->|HTTP| N
-
-    N -->|"/api/register"| RS[register]
-    N -->|"/api/login · /api/logout"| LS[login]
-    N -. "auth_request: GET /session" .-> LS
-    N -->|"con sesión"| OS[organization]
-    N -->|"con sesión"| SS[schedule]
-    N -->|"con sesión"| CS[clock]
-    N -->|"con sesión"| PS[presence]
-    N -->|"con sesión"| ES[employee]
-    N -->|"con sesión"| AS[analytics]
-
-    SS -->|rol| OS
-    CS -->|rol| OS
-    ES -->|rol| OS
-    PS -->|rol| OS
-    AS -->|rol| OS
-    PS -->|fichajes| CS
-    PS -->|tramos| SS
-
-    RS & LS & OS & SS & CS & PS & ES & AS --> DB[("MySQL")]
-    RS & LS & OS & SS & CS & PS & ES -->|eventos| DL[("data lake<br/>JSONL")]
-    DL -->|"solo lectura"| AS
-```
-
-| Componente | Tecnología | Responsabilidad |
-|---|---|---|
-| **Frontend web** | HTML y JavaScript | Fichaje, consulta y administración |
-| **clock-app** | Java 27, Swing | Fichaje de escritorio y lector de QR |
-| **nginx** | `nginx:stable` | Sirve la web, reparte las peticiones y comprueba la sesión |
-| **Ocho servicios** | Java 27, Javalin | Una capacidad de negocio cada uno |
-| **MySQL** | `mysql:8.4` | Una cuenta por servicio con permisos mínimos |
-| **Data lake** | Volumen de Docker | Eventos, de solo añadir |
-
-### Cómo se identifica a la persona
-
-El cliente nunca envía su identidad: la decide el servidor a partir de la sesión.
-
-1. Al iniciar sesión, `login-service` devuelve un token aleatorio. El cliente lo manda en cada petición con la cabecera
-   `Authorization: Bearer <token>`.
-2. Antes de reenviar una petición protegida, nginx hace una subpetición interna `GET /session` a `login-service`
-   (`auth_request`). Si el token no es válido o ha caducado, responde `401` y la petición no llega al servicio.
-3. Si es válido, nginx añade la cabecera `X-Person-Id`, **sobrescribiendo** cualquiera que envíe el cliente.
-4. El rol depende de la organización: cada servicio lo pide a `organization-service` por una ruta `/internal`, que
-   nginx no expone, y aplica sus propias reglas de permisos.
-
-### Contrato de comunicación
+## Contrato de comunicación
 
 Todas las rutas cuelgan de `/api/`. Las respuestas son JSON y los errores tienen la forma `{"error": "mensaje"}`. Las
 peticiones `GET` mandan los parámetros en la URL y las `POST`/`PUT` como formulario. Las fechas van como `AAAA-MM-DD`,
@@ -453,32 +427,6 @@ assignments=[{"personId":"…","date":"2027-01-01","shift":"Noche"}]          (t
 
 El **número de empleado** se asigna solo (`E-001`, `E-002`… en cada organización) si se deja vacío; también se puede
 escribir uno propio. Al editar una ficha sin indicarlo, se conserva el que tenía.
-
-## Tipos de horario
-
-Un horario es una plantilla reutilizable. Se asigna a una o varias personas a la vez: por **periodo** (desde-hasta) o
-por **día** concreto. Cada tipo tiene una clase que implementa `ScheduleRule` y decide qué tramos son válidos, qué
-asignación admite y qué se espera cada día.
-
-| Tipo | Regla | Ejemplo de la demostración | Tramos válidos | Asignación |
-|---|---|---|---|---|
-| Corrido (`CONTINUOUS`) | `ContinuousRule` | Oficina, lunes a viernes 08:00–15:00 | Uno, con días de la semana | Por periodo |
-| Partido (`SPLIT`) | `SplitRule` | Restaurante, martes a sábado 10:00–14:00 y 17:00–21:00 | Dos o más, sin solapes ni cruzar medianoche | Por periodo |
-| Turnos (`SHIFTS`) | `ShiftRule` | Hospital: mañana 07–15, tarde 15–23, noche 23–07 | Turnos con nombre distinto, sin días fijos | Por día, indicando el turno |
-| Guardia (`ON_CALL`) | `OnCallRule` | Hospital: 24 horas desde las 08:00 | Uno de 24 horas | Por día |
-
-**Excepciones.** Sustituyen los tramos de un día (sin tramos, es un festivo o un día libre). La prioridad es:
-excepción personal, después excepción general (solo afecta a quien trabaja ese día) y por último el horario.
-
-**Cálculo de presencia** (`presence-service`):
-
-- Un turno que cruza la medianoche pertenece al día en que empieza.
-- Hay un margen de **10 minutos**; superado, el retraso se cuenta desde el inicio del tramo.
-- La salida anticipada se calcula cuando el tramo ha terminado; un tramo sin fichar cuenta entero.
-- Las horas trabajadas son la suma de las parejas entrada-salida.
-- Estados del día: `NOT_STARTED`, `ABSENT`, `PRESENT`, `PENDING_EXIT`, `MISSING_EXIT` (una hora después del fin del
-  tramo sin fichar la salida) y `NOT_SCHEDULED`.
-- Tipos de incidencia: `JUSTIFIED_ABSENCE`, `JUSTIFIED_DELAY`, `MISSING_CLOCK_OUT` y `OTHER`.
 
 ## Modelo de datos
 
@@ -571,6 +519,45 @@ detiene conservando los datos.
 **Por qué mejora el trabajo.** Son doce contenedores, un fichero de contraseñas y una aplicación de escritorio. El
 lanzador convierte la ejecución desde una copia limpia en un único gesto, y muestra un mensaje claro si algo falla.
 
+## Tests
+
+No hay `pom.xml` raíz: cada módulo es independiente y se compila y prueba por separado (JDK 27 y Maven).
+
+```bash
+mvn -f register-service/pom.xml test
+mvn -f login-service/pom.xml test
+mvn -f organization-service/pom.xml test
+mvn -f schedule-service/pom.xml test
+mvn -f clock-service/pom.xml test
+mvn -f presence-service/pom.xml test
+mvn -f employee-service/pom.xml test
+```
+
+Los tests de los servicios también se ejecutan al construir sus imágenes de Docker: si alguno falla, no hay imagen.
+
+## Verificación realizada
+
+### Pruebas automatizadas
+
+Resultado: **412 pruebas, todas en verde** (43 en `register-service`, 46 en `login-service`, 96 en
+`organization-service`, 162 en `schedule-service`, 30 en `clock-service`, 32 en `presence-service` y 3 en
+`employee-service`). Cubren las reglas de cada tipo de horario, los casos de uso con dobles en memoria y reloj fijo, el
+cálculo de presencia, las rutas y los eventos. `analytics-service`, los almacenes MySQL, el frontend y la aplicación de
+escritorio no tienen pruebas automáticas.
+
+### Comprobaciones manuales
+
+| Comprobación | Cómo se hizo | Resultado |
+|---|---|---|
+| Sistema completo desde un volumen vacío | Proyecto de Compose aparte, llamadas a todos los servicios a través de nginx | MySQL crea tablas y cuentas y todos responden |
+| Registro y sesión | Entrar con DNI y con correo, y cerrar sesión | `200`; con datos malos `400`/`401`; el token cerrado deja de valer |
+| La identidad no se falsifica | Petición con una cabecera `X-Person-Id` inventada | `401` |
+| Rutas internas | Pedir `/internal/...` a través de nginx | `404` |
+| Permisos | Acciones de administrador hechas por un empleado | `403` |
+| Horarios | Crear los cuatro tipos, asignar en lote, solapar y marcar un festivo | Aviso de solape; el festivo no tiene tramos |
+| Fichaje | Entrada y salida por la web y por la aplicación de escritorio; QR generado y leído | Fichaje registrado y visible en la consulta |
+| Consulta | Jornada, equipo e incidencias como administrador y como empleado | Cada uno ve lo que le corresponde |
+
 ## Límites conocidos
 
 **Reglas de cómputo**
@@ -614,46 +601,83 @@ lanzador convierte la ejecución desde una copia limpia en un único gesto, y mu
 - El lanzador, la aplicación de escritorio desde la web y los scripts `.cmd` solo existen para Windows.
 - El frontend y la aplicación de escritorio no tienen tests automáticos.
 
-## Capturas del proyecto
+## Dependencias y versión de JDK
 
-<img width="1351" height="683" alt="image" src="https://github.com/user-attachments/assets/8412e4bf-01c2-406f-a18e-317fbf4c7b24" />
-<img width="1364" height="667" alt="image" src="https://github.com/user-attachments/assets/576df2b9-ad5e-4bdc-80d9-7a48e4e790e5" />
-<img width="1357" height="682" alt="image" src="https://github.com/user-attachments/assets/ae595c82-02f4-4ef9-b529-38ab9aee3322" />
-<img width="1350" height="674" alt="image" src="https://github.com/user-attachments/assets/fd5daea2-ce58-4208-b86f-1c0f0b66f070" />
-<img width="1349" height="668" alt="image" src="https://github.com/user-attachments/assets/07b119a3-dbfc-4944-8db7-3989bf561770" />
-<img width="1311" height="612" alt="image" src="https://github.com/user-attachments/assets/57ca286b-9178-472d-a464-242b47467bad" />
-<img width="1349" height="675" alt="image" src="https://github.com/user-attachments/assets/eff806f9-050b-4dd8-8a61-18a5bb144fec" />
-<img width="1349" height="621" alt="image" src="https://github.com/user-attachments/assets/73acdfc4-171d-484d-b443-9a9d1bd0103b" />
-<img width="1350" height="628" alt="image" src="https://github.com/user-attachments/assets/869f788c-3c80-408c-8de8-25903d786c55" />
-<img width="1338" height="628" alt="image" src="https://github.com/user-attachments/assets/e54652d2-f0eb-4d6e-b639-f7ae2a29aef8" />
-<img width="1342" height="629" alt="image" src="https://github.com/user-attachments/assets/a9d21457-5379-4251-ba03-d33056f4aeb1" />
-<img width="1353" height="627" alt="image" src="https://github.com/user-attachments/assets/2cce283f-8407-4650-a878-13535e98b6ba" />
-<img width="1340" height="485" alt="image" src="https://github.com/user-attachments/assets/a426c752-ce97-4a8a-911c-0cc436adaa4f" />
-<img width="1346" height="629" alt="image" src="https://github.com/user-attachments/assets/c4e2ca17-549c-4ba8-a72e-1cc25a3a47d1" />
-<img width="1343" height="634" alt="image" src="https://github.com/user-attachments/assets/0a169023-a28f-4bc6-a300-2feaee78b81d" />
-<img width="643" height="229" alt="image" src="https://github.com/user-attachments/assets/5893d995-67bf-489c-b54d-2bfceccff178" />
-<img width="1357" height="518" alt="image" src="https://github.com/user-attachments/assets/4e7f18b1-9442-4052-8dfc-4d73ad2c0260" />
+### Versión de JDK
 
+- JDK 27
 
-## Verificación realizada
+### Dependencias
 
-### Pruebas automatizadas
+- **Servicios**: Javalin 7.2.4, Gson 2.15.0, Logback 1.5.18, MySQL Connector/J 26.10.0 y bcrypt 0.10.2 (`register` y
+  `login`); JUnit Jupiter 6.1.3 y AssertJ 3.27.7 (tests).
+- **Aplicación de escritorio**: Gson 2.15.0, ZXing 3.5.3 (generar y leer QR) y webcam-capture 0.3.12 (cámara).
+- **Frontend web**: ninguna. JavaScript nativo.
+- **Docker**: `maven:3-eclipse-temurin-27` (compilación), `eclipse-temurin:27-jre` (ejecución), `nginx:stable`,
+  `mysql:8.4`, `adminer` y `curlimages/curl` (datos de demostración).
 
-Resultado: **412 pruebas, todas en verde** (43 en `register-service`, 46 en `login-service`, 96 en
-`organization-service`, 162 en `schedule-service`, 30 en `clock-service`, 32 en `presence-service` y 3 en
-`employee-service`). Cubren las reglas de cada tipo de horario, los casos de uso con dobles en memoria y reloj fijo, el
-cálculo de presencia, las rutas y los eventos. `analytics-service`, los almacenes MySQL, el frontend y la aplicación de
-escritorio no tienen pruebas automáticas.
+## Estructura de la entrega
 
-### Comprobaciones manuales
+```
+control-presencia/
+├── start.cmd                   Lanzador de Windows (arranca todo y abre el navegador)
+├── stop.cmd                    Detiene el sistema conservando los datos
+├── clock-in.cmd                Compila y abre la aplicación de escritorio
+├── enable-clock-button.cmd     Permite que la web abra la aplicación de escritorio
+├── docker-compose.yaml         Define los contenedores y los volúmenes
+├── .env.example                Variables de ejemplo (el .env real no se versiona)
+├── mysql/init/                 Tablas (01-schema.sql) y cuentas con permisos mínimos (02-users.sh)
+├── nginx/                      Configuración de la pasarela
+├── seed/                       Datos de demostración
+├── frontend/                   Aplicación web (index.html, css/, js/)
+├── clock-app/                  Aplicación de escritorio (Swing)
+├── register-service/           Alta de personas
+├── login-service/              Inicio y cierre de sesión
+├── organization-service/       Organizaciones, miembros y roles
+├── schedule-service/           Horarios, asignaciones y excepciones
+├── clock-service/              Códigos de fichaje y fichajes
+├── presence-service/           Cumplimiento del horario e incidencias
+├── employee-service/           Fichas de empleado
+├── analytics-service/          Resúmenes a partir del data lake
+└── docs/                       Enunciado, decisiones y estado del proyecto
+```
 
-| Comprobación | Cómo se hizo | Resultado |
+Los ocho servicios comparten la misma disposición interna:
+
+```
+<servicio>/
+├── pom.xml
+├── Dockerfile
+└── src/
+    ├── main/java/software/ulpgc/presencia/
+    │   ├── Main.java           Arranque: conecta las piezas y publica las rutas
+    │   ├── application/        Dominio y casos de uso (sin frameworks)
+    │   └── infrastructure/     Adaptadores: HTTP, MySQL, ficheros, reloj...
+    └── test/java/              Tests
+```
+
+### Módulos y clases principales
+
+| Módulo | Responsabilidad | Clases principales |
 |---|---|---|
-| Sistema completo desde un volumen vacío | Proyecto de Compose aparte, llamadas a todos los servicios a través de nginx | MySQL crea tablas y cuentas y todos responden |
-| Registro y sesión | Entrar con DNI y con correo, y cerrar sesión | `200`; con datos malos `400`/`401`; el token cerrado deja de valer |
-| La identidad no se falsifica | Petición con una cabecera `X-Person-Id` inventada | `401` |
-| Rutas internas | Pedir `/internal/...` a través de nginx | `404` |
-| Permisos | Acciones de administrador hechas por un empleado | `403` |
-| Horarios | Crear los cuatro tipos, asignar en lote, solapar y marcar un festivo | Aviso de solape; el festivo no tiene tramos |
-| Fichaje | Entrada y salida por la web y por la aplicación de escritorio; QR generado y leído | Fichaje registrado y visible en la consulta |
-| Consulta | Jornada, equipo e incidencias como administrador y como empleado | Cada uno ve lo que le corresponde |
+| `register-service` | Alta de personas | `RegisterUserUseCase`, `User`; `MySqlUserStore`, `BCryptPasswordHasher` |
+| `login-service` | Sesiones | `LoginUseCase`, `LogoutUseCase`, `VerifySessionUseCase`, `Session`; `MySqlSessionStore`, `SecureRandomTokenGenerator` |
+| `organization-service` | Organizaciones y roles | `Organization`, `Membership`, `Role`, `MembershipRules`; `CreateOrganizationUseCase`, `AddMemberUseCase`, `ChangeMemberRoleUseCase`, `RemoveMemberUseCase` |
+| `schedule-service` | Horarios | `Schedule`, `TimeSlot`, `Assignment`, `ScheduleException`; `ContinuousRule`, `SplitRule`, `ShiftRule`, `OnCallRule`, `ExpectedSlotsRules`; `DefineScheduleUseCase`, `AssignScheduleUseCase` |
+| `clock-service` | Fichajes | `Punch`, `ClockCode`, `ClockRules`; `GenerateClockCodeUseCase`, `RecordClockUseCase`, `ListPunchesUseCase` |
+| `presence-service` | Cumplimiento | `PresenceRules`, `Punctuality`, `DayReport`, `Incident`; `DailyReportUseCase`, `PeriodReportUseCase`, `RegisterIncidentUseCase` |
+| `employee-service` | Fichas | `Employee`, `EmployeeAccessRules`; `SaveEmployeeUseCase`, `GetEmployeeUseCase`, `ListEmployeesUseCase` |
+| `analytics-service` | Resúmenes | `MartProjector`, `MartProjection`, `GetAnalyticsUseCase`; `FileEventLog`, `MySqlAnalyticsStore` |
+| `clock-app` | Fichaje de escritorio | `ClockPanel`, `CodePanel`, `ScanDialog`; `HttpPresenceApi`, `ZxingQrImages`, `ScreenCamera`, `WebcamCamera`, `CodeRelay` |
+| `frontend` | Interfaz web | `ui/views/`, `application/`, `adapters/http/` |
+
+### Dónde está cada cosa
+
+- **Reglas de cada tipo de horario**: `schedule-service/.../application/domain/rules/`
+- **Cálculo de presencia**: `presence-service/.../application/domain/rules/`
+- **Modelo del dominio**: `<servicio>/.../application/model/`
+- **Casos de uso**: `<servicio>/.../application/usecase/`
+- **Puertos**: `<servicio>/.../application/ports/`
+- **Adaptadores**: `<servicio>/.../infrastructure/adapters/`
+- **Tests**: `<servicio>/src/test/java/`
+- **Código del frontend**: `frontend/js/`

@@ -1,63 +1,79 @@
 # Diagramas de control-presencia
 
-Diagramas UML en `docs/diagrams/`. Cada imagen es un `.drawio.svg`: se ve aquí y se edita abriéndola en draw.io (plugin *Diagrams.net Integration* de IntelliJ, draw.io Desktop o [app.diagrams.net](https://app.diagrams.net)). Borde discontinuo = pendiente o propuesta.
+Diagramas UML en `docs/diagrams/`, generados a partir del código. Se abren con draw.io Desktop, el plugin *Diagrams.net Integration* de IntelliJ o [app.diagrams.net](https://app.diagrams.net).
+
+En los diagramas de clases, el triángulo significa *implementa* o *hereda* y el subrayado *estático*. Las dependencias de cada clase son sus atributos: no se dibujan como flechas para que las líneas no se crucen. Tampoco salen los lectores de entrada, las vistas ni los DTO.
 
 ## General
 
 ### Arquitectura general
-Frontends, nginx, los servicios, MySQL, data lake y marts, con las dependencias entre servicios y las cabeceras `X-Org-Id`, `X-Person-Id` y `X-Role`.
+Web, aplicación de escritorio, nginx, los ocho servicios, MySQL y data lake, con las llamadas entre servicios.
 
-![Arquitectura general](diagrams/control-presencia%28Arquitectura-general%29.drawio.svg)
+![Diagrama de arquitectura general](diagrams/control-presencia.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/control-presencia%28Arquitectura-general%29.drawio.svg)
+[Fuente](diagrams/diagrama-general.drawio)
 
-## Servicios
+## Servicios y aplicación de escritorio
 
-### register-service · hecho
-Da de alta personas (DNI, email, nombre y contraseña con hash) sin rol. Publica el evento `UserRegistered` al data lake.
+### register-service
+Alta de personas (DNI, email, nombre y contraseña con hash) sin rol.
 
 ![Diagrama de register-service](diagrams/register-service/register-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/register-service/register-service.drawio.svg)
+[Fuente](diagrams/register-service/diagrama.drawio)
 
-### login-service · parcial
-Inicia y cierra sesión con DNI o email y valida la sesión para nginx (`X-Person-Id`). Falta devolver el rol en la organización (`X-Role`).
+### login-service
+Inicio y cierre de sesión con DNI o email, y comprobación de la sesión para nginx (`X-Person-Id`).
 
-![Diagrama de login-service](diagrams/login-service/login-service.drawio.svg)
+![Diagrama de login-service](diagrams/login-service/login-service.svg)
 
-[Abrir diagrama en draw.io](diagrams/login-service/login-service.drawio.svg)
+[Fuente](diagrams/login-service/diagrama.drawio)
 
-### organization-service · en curso
-Gestiona organizaciones y membresías con rol por organización (`ADMIN`, `MANAGER`, `EMPLOYEE`). Hechas las reglas de membresía; faltan puertos, casos de uso y adaptadores.
+### organization-service
+Organizaciones y membresías con rol (`ADMIN`, `MANAGER`, `EMPLOYEE`).
 
 ![Diagrama de organization-service](diagrams/organization-service/organization-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/organization-service/organization-service.drawio.svg)
+[Fuente](diagrams/organization-service/diagrama.drawio)
 
-### schedule-service · propuesta
-Define horarios con una regla explícita por tipo (corrido, partido, turno, guardia) y los asigna por periodo. Responde qué intervalos se esperan para una persona un día.
+### schedule-service
+Horarios con una regla por tipo (corrido, partido, turnos y guardia), asignaciones y excepciones.
 
 ![Diagrama de schedule-service](diagrams/schedule-service/schedule-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/schedule-service/schedule-service.drawio.svg)
+[Fuente](diagrams/schedule-service/diagrama.drawio)
 
-### clock-service · propuesta
-Guarda los fichajes de entrada y salida como un log inmutable; una corrección es un evento nuevo. Valida duplicados, salida sin entrada y horario no asignado.
+### clock-service
+Códigos de fichaje y fichajes de entrada y salida.
 
 ![Diagrama de clock-service](diagrams/clock-service/clock-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/clock-service/clock-service.drawio.svg)
+[Fuente](diagrams/clock-service/diagrama.drawio)
 
-### presence-service · propuesta
-Compara los fichajes con los intervalos esperados para calcular estado del día, retrasos, horas trabajadas e incidencias. Se evalúa al consultar, sin `if` por tipo de horario.
+### presence-service
+Estado del día, retrasos, horas trabajadas e incidencias.
 
 ![Diagrama de presence-service](diagrams/presence-service/presence-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/presence-service/presence-service.drawio.svg)
+[Fuente](diagrams/presence-service/diagrama.drawio)
 
-### analytics-service · propuesta
-Lee el data lake de todos los servicios y construye los marts en MySQL con una proyección perezosa e idempotente.
+### employee-service
+Ficha del empleado en cada organización, con número automático u opcionalmente propio.
+
+![Diagrama de employee-service](diagrams/employee-service/employee-service.drawio.svg)
+
+[Fuente](diagrams/employee-service/diagrama.drawio)
+
+### analytics-service
+Marts en MySQL a partir del data lake.
 
 ![Diagrama de analytics-service](diagrams/analytics-service/analytics-service.drawio.svg)
 
-[Abrir diagrama en draw.io](diagrams/analytics-service/analytics-service.drawio.svg)
+[Fuente](diagrams/analytics-service/diagrama.drawio)
+
+### clock-app
+Aplicación Swing: fichaje, pantalla de QR y lector con cámara.
+
+![Diagrama de clock-app](diagrams/clock-app/clock-app.svg)
+
+[Fuente](diagrams/clock-app/diagrama.drawio)
