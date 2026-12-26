@@ -612,6 +612,7 @@ pruebas automáticas.
 <img width="1343" height="634" alt="image" src="https://github.com/user-attachments/assets/0a169023-a28f-4bc6-a300-2feaee78b81d" />
 <img width="643" height="229" alt="image" src="https://github.com/user-attachments/assets/5893d995-67bf-489c-b54d-2bfceccff178" />
 <img width="1357" height="518" alt="image" src="https://github.com/user-attachments/assets/4e7f18b1-9442-4052-8dfc-4d73ad2c0260" />
+<img width="1342" height="721" alt="image" src="https://github.com/user-attachments/assets/adbb8feb-8a23-46d1-8fd9-9312709c2239" />
 
 ## Dependencias y versión de JDK
 
