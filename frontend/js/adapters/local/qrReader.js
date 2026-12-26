@@ -1,6 +1,6 @@
 // El lector de escritorio (Swing en modo "leer") entrega el código en este puerto del propio equipo.
 const RELAY = "http://127.0.0.1:47613/code";
-const OPEN_LINK = "fichaje-qr://leer";
+const OPEN_LINK = "clockin-qr://scan";
 
 export function desktopQrReader({
     open = () => window.location.assign(OPEN_LINK),

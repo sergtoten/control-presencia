@@ -104,7 +104,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #d9a441; outline-offs
     background: var(--cream);
     box-shadow: 0 2px 12px rgba(39, 69, 47, .1);
 }
-.brand { font-weight: 700; color: var(--green-dark); }
+.brand { display: inline-flex; padding: 6px; border-radius: 8px; color: var(--green-dark); }
+.brand svg { width: 28px; height: 28px; }
+.brand-title { font-weight: 700; color: var(--green-dark); }
+.brand:hover { background: rgba(0, 0, 0, 0.06); }
 .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .badge { background: var(--green-soft); color: var(--green-dark); border-radius: 999px; padding: 3px 12px; font-size: .85rem; font-weight: 600; }
 

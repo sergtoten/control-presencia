@@ -6,6 +6,7 @@ const PATHS = {
     code: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h1",
     schedule: "M4 5h16v15H4zM4 9h16M8 13h3M13 13h3M8 16.5h3",
     add: "M10 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM3 21c.8-4 3.4-6 7-6c1.5 0 2.8.3 3.9 1M18 14v7M14.5 17.5h7",
+    home: "M3 11l9-8l9 8M5 9.5V21h14V9.5M10 21v-6h4v6",
     building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4"
 };
 

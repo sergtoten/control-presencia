@@ -1,8 +1,8 @@
 @echo off
-rem Apaga el sistema. Los datos se conservan para la proxima vez.
+rem Shuts the system down. Data is kept for next time.
 cd /d "%~dp0"
 docker compose stop
 if errorlevel 1 (
-    echo No se ha podido apagar. Comprueba que Docker Desktop esta abierto.
+    echo Could not shut down. Check that Docker Desktop is running.
     pause
 )

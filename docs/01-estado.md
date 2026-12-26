@@ -52,6 +52,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Scripts en inglés y README (26 dic, Claude a petición del usuario):** `fichar.cmd` → `clock-in.cmd`, `activar-boton-fichaje.cmd` → `enable-clock-button.cmd`, enlaces `clockin://` y `clockin-qr://` (sustituyen a los nombres en español de los puntos siguientes), mensajes y comentarios en inglés. README escrito siguiendo el de chess; 412 tests en verde. **Falta:** las capturas, volver a ejecutar `start.cmd` (registra los enlaces nuevos) y probar desde un clon limpio.
+
 - **Idea propia (25 dic, elegida por el usuario; hecha por Claude): informes mensuales exportables.** Botón **Exportar a CSV** en **Resumen** (`;` y UTF-8 con marca, para Excel en español), sobre los marts de `analytics-service`. Explicarlo en el README.
 - **Datos iniciales (25 dic, Claude):** `seed/seed.sh`, contenedor `seed` del compose que crea por la API "Empresa Demo" con seis personas ficticias (administradora `20000001Y`, responsable y cuatro empleados), sus fichas, los cuatro horarios asignados, un festivo y una incidencia. Contraseña: `DEMO_PASSWORD` (ver `.env.example`). No repite si ya existen. No crea fichajes pasados (la hora la pone el servidor).
 - **`analytics-service` (25 dic, Claude):** lee el data lake y mantiene tres marts en MySQL (asistencia por persona y día, actividad por tipo y día, incidencias por persona y mes), cada evento una sola vez. `GET /organizations/{organizationId}/analytics?from=&to=` (`ADMIN` y `MANAGER`), puerto 8089, pantalla web **Resumen**. **Sin tests.** Límites: relee el lake entero en cada consulta; los eventos sin organización (registro, login) no entran en los marts.

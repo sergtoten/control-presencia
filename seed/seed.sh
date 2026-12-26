@@ -1,16 +1,16 @@
 #!/bin/sh
-# Datos iniciales de demostración. Personas ficticias, creadas a través de la API como haría un usuario.
-# Si la organización de demostración ya existe, no hace nada.
+# Initial demo data. Fictional people, created through the API as a user would.
+# If the demo organization already exists, it does nothing.
 set -eu
 
 API="${API_URL:-http://nginx/api}"
-PASSWORD="${DEMO_PASSWORD:?falta DEMO_PASSWORD}"
+PASSWORD="${DEMO_PASSWORD:?DEMO_PASSWORD is missing}"
 ORG_NAME="Empresa Demo"
 
 field() { sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"; }
 day() { date -u -d "@$(( $(date +%s) + $1 * 86400 ))" +%F; }
 
-# request METHOD PATH [campo=valor...] ; falla si el servidor no responde 2xx
+# request METHOD PATH [field=value...] ; fails if the server does not answer 2xx
 request() {
     method=$1; path=$2; shift 2
     count=$#
@@ -22,14 +22,14 @@ request() {
     curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer ${TOKEN:-}" "$@" "$API$path"
 }
 
-echo "Esperando a la API..."
+echo "Waiting for the API..."
 tries=0
 until [ "$(curl -s -o /dev/null -w '%{http_code}' "$API/organizations")" = 401 ]; do
-    tries=$((tries + 1)); [ $tries -lt 90 ] || { echo "La API no responde"; exit 1; }
+    tries=$((tries + 1)); [ $tries -lt 90 ] || { echo "The API is not responding"; exit 1; }
     sleep 2
 done
 
-# person DNI "Nombre" correo -> deja el personId en PERSON y la sesión en SESSION
+# person DNI "Name" email -> leaves the personId in PERSON and the session in SESSION
 person() {
     curl -s -o /dev/null "$API/register" --data-urlencode "dni=$1" --data-urlencode "name=$2" \
         --data-urlencode "email=$3" --data-urlencode "password=$PASSWORD"
@@ -40,7 +40,7 @@ person() {
 
 person 20000001Y "Alicia Administradora" alicia@ejemplo.test; ADMIN=$PERSON; TOKEN=$SESSION
 if request GET /organizations | grep -q "\"name\":\"$ORG_NAME\""; then
-    echo "Los datos de demostración ya estaban cargados."
+    echo "Demo data was already loaded."
     exit 0
 fi
 
@@ -58,7 +58,7 @@ for dni in 20000003P 20000004D 20000005X 20000006B; do
     request POST "$O/members" "dni=$dni" role=EMPLOYEE >/dev/null
 done
 
-# record PERSONA cargo numero centro contrato
+# record PERSON position number workplace contract
 record() {
     request PUT "$O/employees/$1" "position=$2" "employeeNumber=$3" "workplace=$4" "contractType=$5" hireDate=2026-01-12 >/dev/null
 }
@@ -70,7 +70,7 @@ record "$SHIFTS"     "Enfermera"           E-005 "Hospital"         Indefinido
 record "$GUARD"      "Medico de guardia"   E-006 "Hospital"         Interinidad
 
 WEEKDAYS='["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY"]'
-# schedule nombre tipo dias tramos -> scheduleId
+# schedule name type days slots -> scheduleId
 schedule() {
     request POST "$O/schedules" "name=$1" "type=$2" "days=$3" "slots=$4" | field scheduleId
 }
@@ -87,7 +87,7 @@ period() { echo "{\"personId\":\"$1\",\"from\":\"$FROM\",\"to\":\"$TO\"}"; }
 assign "$S_OFFICE" "[$(period "$ADMIN"),$(period "$MANAGER"),$(period "$OFFICE")]"
 assign "$S_SPLIT" "[$(period "$RESTAURANT")]"
 
-# Turnos: rota mañana, tarde y noche, dos días de cada, y dos libres.
+# Shifts: rotates morning, evening and night, two days each, then two off.
 list=""; offset=-7
 while [ $offset -le 30 ]; do
     case $(( (offset + 8) % 8 )) in
@@ -98,7 +98,7 @@ while [ $offset -le 30 ]; do
 done
 assign "$S_SHIFTS" "[${list%,}]"
 
-# Guardia de 24 h cada cuatro días.
+# 24 h on-call duty every four days.
 list=""; offset=-7
 while [ $offset -le 30 ]; do
     list="$list{\"personId\":\"$GUARD\",\"date\":\"$(day $offset)\"},"
@@ -109,4 +109,4 @@ assign "$S_GUARD" "[${list%,}]"
 request POST "$O/exceptions" date=2027-01-01 'slots=[]' >/dev/null
 request POST "$O/people/$OFFICE/incidents" "date=$(day -1)" type=JUSTIFIED_ABSENCE "description=Cita medica" >/dev/null
 
-echo "Datos de demostracion cargados."
+echo "Demo data loaded."

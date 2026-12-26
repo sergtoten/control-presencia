@@ -15,7 +15,10 @@ export function accessLayout(...content) {
 export function pageLayout({organization, onSignOut}, ...content) {
     return [
         el("header", {class: "topbar"},
-            el("a", {class: "brand link", href: "#/menu"}, "Control de presencia"),
+            // Sin organización no hay menú al que volver: solo el título.
+            organization
+                ? el("a", {class: "brand", href: "#/menu", title: "Menú principal", "aria-label": "Menú principal"}, icon("home"))
+                : el("span", {class: "brand-title"}, "Control de presencia"),
             el("div", {class: "topbar-actions"},
                 organization && el("strong", {}, organization.name),
                 organization && el("span", {class: "badge"}, ROLE_NAMES[organization.role]),

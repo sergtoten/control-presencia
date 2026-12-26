@@ -19,7 +19,7 @@ public class Main {
                 new CameraSource("Pantalla", ScreenCamera::new),
                 new CameraSource("Cámara del equipo", window -> new WebcamCamera()));
 
-        if (args.length > 0 && args[0].equals("leer")) {
+        if (args.length > 0 && args[0].equals("scan")) {
             ScannerMode.run(cameras, qr);
             return;
         }

@@ -62,5 +62,5 @@ export function punchView({organization, personId, punching, qrReader, onSignOut
             el("div", {class: "row"}, enter, leave),
             el("div", {}, scan),
             message,
-            el("a", {href: "fichaje://abrir"}, "Abrir la aplicación de escritorio")));
+            el("a", {href: "clockin://open"}, "Abrir la aplicación de escritorio")));
 }
