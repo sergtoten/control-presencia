@@ -32,23 +32,23 @@ y adaptadores para HTTP, persistencia y el resto del mundo exterior. Todo el sis
 
 ## Índice
 
-- [Cómo compilar y ejecutar](#cómo-compilar-y-ejecutar)
-- [Servicios y puertos](#servicios-y-puertos)
-- [Configuración y datos](#configuración-y-datos)
-- [Tipos de horario](#tipos-de-horario)
-- [Arquitectura de sistemas](#arquitectura-de-sistemas)
-- [Arquitectura hexagonal del backend](#arquitectura-hexagonal-del-backend)
-- [Arquitectura hexagonal ligera del frontend](#arquitectura-hexagonal-ligera-del-frontend)
-- [Diagramas](#diagramas)
-- [Contrato de comunicación](#contrato-de-comunicación)
-- [Modelo de datos](#modelo-de-datos)
-- [Ideas propias](#ideas-propias)
-- [Tests](#tests)
-- [Verificación realizada](#verificación-realizada)
-- [Límites conocidos](#límites-conocidos)
-- [Capturas del proyecto](#capturas-del-proyecto)
-- [Dependencias y versión de JDK](#dependencias-y-versión-de-jdk)
-- [Estructura de la entrega](#estructura-de-la-entrega)
+- Cómo compilar y ejecutar
+- Servicios y puertos
+- Configuración y datos
+- Tipos de horario
+- Arquitectura de sistemas
+- Arquitectura hexagonal del backend
+- Arquitectura hexagonal ligera del frontend
+- Diagramas
+- Contrato de comunicación
+- Modelo de datos
+- Ideas propias
+- Tests
+- Verificación realizada
+- Límites conocidos
+- Capturas del proyecto
+- Dependencias y versión de JDK
+- Estructura de la entrega
 
 ## Cómo compilar y ejecutar
 
