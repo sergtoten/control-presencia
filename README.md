@@ -536,6 +536,7 @@ pruebas automáticas.
 | Comprobación | Cómo se hizo | Resultado |
 |---|---|---|
 | Sistema completo desde un volumen vacío | Proyecto de Compose aparte, llamadas a todos los servicios a través de nginx | MySQL crea tablas y cuentas y todos responden |
+| Clon limpio | Clonar el repositorio en otra carpeta, arrancar con `start.cmd` y otro nombre de proyecto de Compose | Funciona |
 | Registro y sesión | Entrar con DNI y con correo, y cerrar sesión | `200`; con datos malos `400`/`401`; el token cerrado deja de valer |
 | La identidad no se falsifica | Petición con una cabecera `X-Person-Id` inventada | `401` |
 | Rutas internas | Pedir `/internal/...` a través de nginx | `404` |
