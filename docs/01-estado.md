@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Diagramas por capas (28 dic, Claude a petición del usuario):** los diez `.drawio` con el estilo de chess-software; índice en `docs/diagrams/README.md`. Las imágenes las exporta el usuario.
+
 - **Código repetido (28 dic, Claude a petición del usuario):** dentro de los módulos solo había una repetición que mereciera quitarse (las tres llamadas HTTP de `presence-service`, ahora en `ServiceClient`). Entre servicios hay unas 800 líneas de clases idénticas (de unas 9.000). **Decidido por el usuario (28 dic):** se quedan duplicadas, sin módulo compartido, para que cada servicio sea independiente.
 - **Casos de uso: `execute` solo lee la entrada (28 dic, patrón del usuario en `RegisterUserUseCase`, aplicado por Claude al resto):** la comprobación y el paso siguiente van en un método privado `validateAndX` (en `register` y `employee` renombrados desde `output` y `check`). 32 casos de uso; los tests de los ocho servicios pasan.
 - **Esquema repartido (28 dic, Claude a petición del usuario):** `01-schema.sql` pasa a `mysql/init/01-auth.sql` … `07-analytics.sql` y `02-users.sh` a `08-users.sh`. Comparados el volcado y los permisos de una BD nueva antes y después: idénticos.

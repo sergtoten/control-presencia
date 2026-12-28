@@ -320,7 +320,7 @@ El menú solo muestra las secciones del rol, pero **el permiso lo comprueba siem
 
 ## Diagramas
 
-**[Ver los diagramas del proyecto](docs/README.md)**: arquitectura general y un diagrama de clases por cada servicio y por
+**[Ver los diagramas del proyecto](docs/diagrams/README.md)**: arquitectura general y un diagrama por capas de cada servicio y por
 la aplicación de escritorio.
 
 ## Contrato de comunicación
