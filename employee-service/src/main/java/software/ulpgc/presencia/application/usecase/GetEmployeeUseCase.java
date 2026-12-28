@@ -47,11 +47,20 @@ public class GetEmployeeUseCase implements UseCase {
     }
 
     private Output find(String callerId, String organizationId, String personId) {
+        Role callerRole = validateRead(callerId, organizationId, personId);
+        return UseCaseOutput.body(200, viewOf(callerId, callerRole, organizationId, personId));
+    }
+
+    private Role validateRead(String callerId, String organizationId, String personId) {
         Optional<Role> callerRole = memberships.roleOf(callerId, organizationId);
         EmployeeAccessRules.validateRead(callerId, callerRole, personId,
                 memberships.roleOf(personId, organizationId));
+        return callerRole.orElseThrow();
+    }
+
+    private EmployeeView viewOf(String callerId, Role callerRole, String organizationId, String personId) {
         User user = users.findBy(personId).orElseThrow();
-        boolean showDni = EmployeeAccessRules.canSeeDni(callerId, callerRole.orElseThrow(), personId);
-        return UseCaseOutput.body(200, EmployeeView.of(user, employees.findBy(personId, organizationId), showDni));
+        boolean showDni = EmployeeAccessRules.canSeeDni(callerId, callerRole, personId);
+        return EmployeeView.of(user, employees.findBy(personId, organizationId), showDni);
     }
 }

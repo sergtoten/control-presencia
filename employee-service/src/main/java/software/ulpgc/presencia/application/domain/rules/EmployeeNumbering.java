@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Numbers given by the system are E-001, E-002... per organization; numbers typed by hand do not count. */
 public final class EmployeeNumbering {
 
     private static final Pattern GENERATED = Pattern.compile("E-(\\d{1,9})");

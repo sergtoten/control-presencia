@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Dónde quedó el refactor (28 dic):** hechos `register`, `login` y `analytics`. En `employee-service`: casos de uso revisados y `EmployeeSaver` (8 tests en verde; falta mirar los stores y probarlo arrancado). Después: `clock`, `organization`, `presence`, `schedule`, `clock-app` y frontend.
+
 - **Refactor de `analytics-service` (28 dic, usuario con Claude):** auxiliares `MartRows` y `LakeLineParser`, un store por tabla con sus `*Rows`, y `AnalyticsViolationOutput`. 9 tests en verde; probado en una copia aislada (fichajes, resumen sin doble conteo, 403, 400 y 401).
 
 - **Diagramas por capas (28 dic, Claude a petición del usuario):** los diez `.drawio` con el estilo de chess-software; índice en `docs/diagrams/README.md`. Las imágenes las exporta el usuario.

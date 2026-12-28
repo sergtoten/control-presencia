@@ -2,7 +2,6 @@ package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
 import software.ulpgc.presencia.application.domain.rules.EmployeeAccessRules;
-import software.ulpgc.presencia.application.domain.rules.EmployeeNumbering;
 import software.ulpgc.presencia.application.model.Employee;
 import software.ulpgc.presencia.application.model.User;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
@@ -19,6 +18,7 @@ import software.ulpgc.presencia.application.usecase.input.PersonIdReader;
 import software.ulpgc.presencia.application.usecase.input.PositionReader;
 import software.ulpgc.presencia.application.usecase.input.WorkplaceReader;
 import software.ulpgc.presencia.application.usecase.support.EmployeeEvents;
+import software.ulpgc.presencia.application.usecase.support.EmployeeSaver;
 import software.ulpgc.presencia.application.usecase.support.EmployeeView;
 import software.ulpgc.presencia.application.usecase.support.EmployeeViolationOutput;
 import software.ulpgc.presencia.application.usecase.support.RequiredInput;
@@ -29,12 +29,10 @@ import java.util.Optional;
 
 public class SaveEmployeeUseCase implements UseCase {
 
-    private static final int NUMBERING_ATTEMPTS = 3;
-
     private final Clock clock;
     private final MembershipDirectory memberships;
     private final UserDirectory users;
-    private final EmployeeStore employees;
+    private final EmployeeSaver saver;
     private final EventPublisher publisher;
 
     public SaveEmployeeUseCase(Clock clock, MembershipDirectory memberships, UserDirectory users,
@@ -42,7 +40,7 @@ public class SaveEmployeeUseCase implements UseCase {
         this.clock = clock;
         this.memberships = memberships;
         this.users = users;
-        this.employees = employees;
+        this.saver = new EmployeeSaver(employees);
         this.publisher = publisher;
     }
 
@@ -62,31 +60,10 @@ public class SaveEmployeeUseCase implements UseCase {
 
     private Output save(String callerId, Optional<String> typedNumber, Employee draft) {
         validateEdit(callerId, draft);
-        Optional<String> number = typedNumber.or(() -> currentNumber(draft));
-        Optional<Employee> saved = number.isPresent()
-                ? store(draft.withNumber(number.get()))
-                : storeWithNextNumber(draft);
+        Optional<Employee> saved = saver.save(draft, typedNumber);
         if (saved.isEmpty()) return UseCaseOutput.error(409, "Employee number already in use");
         publisher.publish(EmployeeEvents.saved(clock.now(), callerId, saved.get()));
         return respondWith(saved.get());
-    }
-
-    private Optional<String> currentNumber(Employee draft) {
-        return employees.findBy(draft.personId(), draft.organizationId()).map(Employee::employeeNumber);
-    }
-
-    private Optional<Employee> store(Employee employee) {
-        return employees.save(employee) ? Optional.of(employee) : Optional.empty();
-    }
-
-    // Another record can take the number between reading and saving: the unique key rejects it and we try again.
-    private Optional<Employee> storeWithNextNumber(Employee draft) {
-        for (int attempt = 0; attempt < NUMBERING_ATTEMPTS; attempt++) {
-            String next = EmployeeNumbering.next(employees.numbersOf(draft.organizationId()));
-            Optional<Employee> saved = store(draft.withNumber(next));
-            if (saved.isPresent()) return saved;
-        }
-        return Optional.empty();
     }
 
     private void validateEdit(String callerId, Employee employee) {

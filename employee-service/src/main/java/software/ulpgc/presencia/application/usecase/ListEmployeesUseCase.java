@@ -49,6 +49,12 @@ public class ListEmployeesUseCase implements UseCase {
         return output(members, callerId, organizationId,  callerRole);
     }
 
+    private Output output(List<Member> members, String callerId, String organizationId, Optional<Role> callerRole) {
+        return UseCaseOutput.body(200, members.stream()
+                .map(member -> viewOf(callerId, callerRole.orElseThrow(), organizationId, member.personId()))
+                .toList());
+    }
+
     private EmployeeView viewOf(String callerId, Role callerRole, String organizationId, String personId) {
         return EmployeeView.of(users.findBy(personId).orElseThrow(),
                 employees.findBy(personId, organizationId),
@@ -60,11 +66,5 @@ public class ListEmployeesUseCase implements UseCase {
                 .filter(member -> member.personId().equals(callerId))
                 .map(Member::role)
                 .findFirst();
-    }
-
-    private Output output(List<Member> members, String callerId, String organizationId, Optional<Role> callerRole) {
-        return UseCaseOutput.body(200, members.stream()
-                .map(member -> viewOf(callerId, callerRole.orElseThrow(), organizationId, member.personId()))
-                .toList());
     }
 }
