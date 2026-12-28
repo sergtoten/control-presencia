@@ -24,6 +24,10 @@ public class GetMemberRoleUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
+        return validateAndFindRole(organizationId, memberId);
+    }
+
+    private Output validateAndFindRole(Optional<String> organizationId, Optional<String> memberId) {
         return RequiredInput.checkFields(
                         RequiredInput.field("organization id", organizationId),
                         RequiredInput.field("member id", memberId))

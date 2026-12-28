@@ -37,6 +37,10 @@ public class RegisterUserUseCase implements UseCase {
         Optional<String> password = PasswordReader.from(input);
         Optional<String> dni = DniReader.from(input);
         Optional<String> email = EmailReader.from(input);
+        return validateAndRegister(name, password, dni, email);
+    }
+
+    private Output validateAndRegister(Optional<String> name, Optional<String> password, Optional<String> dni, Optional<String> email) {
         return RequiredInput.checkFields(
                         RequiredInput.field("name", name),
                         RequiredInput.field("password", password),

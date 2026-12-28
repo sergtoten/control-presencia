@@ -37,6 +37,11 @@ public class RemoveMemberUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
+        return validateAndRemove(callerId, organizationId, memberId);
+    }
+
+    private Output validateAndRemove(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> memberId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organization id", organizationId),
                         RequiredInput.field("member id", memberId))

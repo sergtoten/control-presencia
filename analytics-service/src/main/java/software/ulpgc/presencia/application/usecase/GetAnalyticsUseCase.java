@@ -34,6 +34,11 @@ public class GetAnalyticsUseCase implements UseCase {
         Optional<String> organizationId = UuidReader.from(input, "organizationId");
         Optional<LocalDate> from = DateReader.from(input, "from");
         Optional<LocalDate> to = DateReader.from(input, "to");
+        return validateAndRead(callerId, organizationId, from, to);
+    }
+
+    private Output validateAndRead(Optional<String> callerId, Optional<String> organizationId, Optional<LocalDate> from,
+            Optional<LocalDate> to) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("from", from),

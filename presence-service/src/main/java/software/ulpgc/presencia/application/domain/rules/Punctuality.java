@@ -13,7 +13,7 @@ public class Punctuality {
     private static final Duration GRACE_PERIOD = Duration.ofMinutes(10);
     private static final Duration EXIT_MARGIN = Duration.ofHours(1);
 
-    private record Window(Instant start, Instant end) {}
+    record Window(Instant start, Instant end) {}
 
     private Punctuality() {
     }
@@ -81,7 +81,7 @@ public class Punctuality {
         return lastOut.isBefore(window.end()) ? Duration.between(lastOut, window.end()) : Duration.ZERO;
     }
 
-    private static Window windowOf(ExpectedSlot slot, LocalDate date, ZoneId zone) {
+    static Window windowOf(ExpectedSlot slot, LocalDate date, ZoneId zone) {
         LocalDate endDate = slot.endsNextDay() ? date.plusDays(1) : date;
         return new Window(
                 date.atTime(slot.start()).atZone(zone).toInstant(),

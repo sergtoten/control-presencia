@@ -35,6 +35,10 @@ public class CreateOrganizationUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> name = OrganizationNameReader.from(input);
+        return validateAndCreate(callerId, name);
+    }
+
+    private Output validateAndCreate(Optional<String> callerId, Optional<String> name) {
         return RequiredInput.check(callerId, RequiredInput.field("name", name))
                 .orElseGet(() -> saveAndRespond(Organization.create(name.get(), callerId.get(), clock.now())));
     }

@@ -25,6 +25,10 @@ public class ListMyOrganizationsUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
+        return validateAndListOrganizations(callerId);
+    }
+
+    private Output validateAndListOrganizations(Optional<String> callerId) {
         return RequiredInput.check(callerId)
                 .orElseGet(() -> UseCaseOutput.body(200, viewsOf(membershipStore.membershipsOf(callerId.get()))));
     }

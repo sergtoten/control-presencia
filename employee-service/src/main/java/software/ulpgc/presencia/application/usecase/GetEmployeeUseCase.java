@@ -34,6 +34,11 @@ public class GetEmployeeUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
+        return validateAndFind(callerId, organizationId, personId);
+    }
+
+    private Output validateAndFind(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> personId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organization id", organizationId),
                         RequiredInput.field("person id", personId))

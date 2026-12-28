@@ -21,6 +21,10 @@ public class ListMemberRolesUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> organizationId = OrganizationIdReader.from(input);
+        return validateAndListRoles(organizationId);
+    }
+
+    private Output validateAndListRoles(Optional<String> organizationId) {
         return RequiredInput.checkFields(RequiredInput.field("organization id", organizationId))
                 .orElseGet(() -> listMembers(organizationId.get()));
     }

@@ -56,7 +56,7 @@ public class SaveEmployeeUseCase implements UseCase {
         Optional<String> workplace = WorkplaceReader.from(input);
         Optional<String> contractType = ContractTypeReader.from(input);
         Optional<LocalDate> hireDate = HireDateReader.from(input);
-        return check(callerId, organizationId, personId, position,
+        return validateAndSave(callerId, organizationId, personId, position,
                 employeeNumber, workplace, contractType, hireDate);
     }
 
@@ -100,7 +100,7 @@ public class SaveEmployeeUseCase implements UseCase {
         return UseCaseOutput.body(200, EmployeeView.of(user, Optional.of(employee), true));
     }
 
-    private Output check(Optional<String> callerId, Optional<String> organizationId, Optional<String> personId,
+    private Output validateAndSave(Optional<String> callerId, Optional<String> organizationId, Optional<String> personId,
                          Optional<String> position, Optional<Optional<String>> employeeNumber, Optional<String> workplace,
                          Optional<String> contractType, Optional<LocalDate> hireDate) {
         return RequiredInput.check(callerId,

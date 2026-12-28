@@ -41,6 +41,11 @@ public class AddMemberUseCase implements UseCase {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> dni = DniReader.from(input);
         Optional<Role> role = RoleReader.from(input);
+        return validateAndAdd(callerId, organizationId, dni, role);
+    }
+
+    private Output validateAndAdd(Optional<String> callerId, Optional<String> organizationId, Optional<String> dni,
+            Optional<Role> role) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organization id", organizationId),
                         RequiredInput.field("dni", dni),

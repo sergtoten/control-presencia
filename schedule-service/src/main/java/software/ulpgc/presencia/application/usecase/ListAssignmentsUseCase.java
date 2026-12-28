@@ -30,6 +30,11 @@ public class ListAssignmentsUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
+        return validateAndList(callerId, organizationId, personId);
+    }
+
+    private Output validateAndList(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> personId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("personId", personId))

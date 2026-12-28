@@ -22,12 +22,20 @@ request() {
     curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer ${TOKEN:-}" "$@" "$API$path"
 }
 
+# wait_for METHOD PATH ; until the service behind the route answers. nginx gives 502 while it is starting.
+wait_for() {
+    tries=0
+    while :; do
+        code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" -H "Authorization: Bearer ${TOKEN:-}" "$API$2") || true
+        case $code in 2??|400|403|404) return ;; esac
+        tries=$((tries + 1)); [ $tries -lt 90 ] || { echo "The API is not responding: $2"; exit 1; }
+        sleep 2
+    done
+}
+
 echo "Waiting for the API..."
-tries=0
-until [ "$(curl -s -o /dev/null -w '%{http_code}' "$API/organizations")" = 401 ]; do
-    tries=$((tries + 1)); [ $tries -lt 90 ] || { echo "The API is not responding"; exit 1; }
-    sleep 2
-done
+wait_for POST /register
+wait_for POST /login
 
 # person DNI "Name" email -> leaves the personId in PERSON and the session in SESSION
 person() {
@@ -39,6 +47,11 @@ person() {
 }
 
 person 20000001Y "Alicia Administradora" alicia@ejemplo.test; ADMIN=$PERSON; TOKEN=$SESSION
+NOBODY=00000000-0000-0000-0000-000000000000
+for path in /organizations "/organizations/$NOBODY/schedules" "/organizations/$NOBODY/employees" \
+    "/organizations/$NOBODY/people/$NOBODY/incidents"; do
+    wait_for GET "$path"
+done
 if request GET /organizations | grep -q "\"name\":\"$ORG_NAME\""; then
     echo "Demo data was already loaded."
     exit 0

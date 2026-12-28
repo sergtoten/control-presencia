@@ -28,6 +28,10 @@ public class LogoutUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> token = TokenReader.from(input);
+        return validateAndLogout(token);
+    }
+
+    private Output validateAndLogout(Optional<String> token) {
         return RequiredInput.check(token)
                 .orElseGet(() -> logout(token.get()));
     }

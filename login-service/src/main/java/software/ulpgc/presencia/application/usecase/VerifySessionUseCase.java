@@ -24,6 +24,10 @@ public class VerifySessionUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> token = TokenReader.from(input);
+        return validateAndVerify(token);
+    }
+
+    private Output validateAndVerify(Optional<String> token) {
         return RequiredInput.check(token)
                 .orElseGet(() -> verify(token.get()));
     }

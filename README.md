@@ -557,7 +557,8 @@ pruebas automáticas.
 - En horario partido, el estado sigue `PRESENT` aunque no se vuelva al segundo tramo.
 - No hay rotación automática de turnos ni grupos: se asigna persona a persona, en lote.
 - Las personas y sus fichas se dan de alta una a una; no hay importación desde CSV.
-- Un turno o guardia de noche pertenece entero al día en que empieza.
+- Un turno o guardia de noche pertenece entero al día en que empieza. Una entrada cuenta para el tramo en cuyo horario
+  cae, o que empieza en la hora siguiente, aunque sea al otro lado de medianoche; fuera de eso cuenta en su fecha.
 
 **Fichaje**
 - El informe diario de un identificador que no es miembro responde `200` sin horario si lo pide un administrador o
@@ -568,7 +569,8 @@ pruebas automáticas.
   lectura con cámara física no está verificada.
 
 **Concurrencia y persistencia**
-- El solape de asignaciones se comprueba leyendo y después insertando: solo es seguro con una instancia.
+- El solape de asignaciones se comprueba leyendo y después insertando, y la doble entrada o salida se impide dentro del
+  proceso de `clock-service`: las dos cosas solo son seguras con una instancia.
 - Guardar y publicar el evento son dos escrituras sin transacción; si falla el data lake, el evento se pierde.
 - Crear una organización y su primer administrador son dos escrituras separadas.
 - Cada servicio mantiene una única conexión a MySQL: si MySQL se reinicia, hay que reiniciar los servicios.
@@ -640,7 +642,7 @@ control-presencia/
 ├── enable-clock-button.cmd     Permite que la web abra la aplicación de escritorio
 ├── docker-compose.yaml         Define los contenedores y los volúmenes
 ├── .env.example                Variables de ejemplo (el .env real no se versiona)
-├── mysql/init/                 Tablas (01-schema.sql) y cuentas con permisos mínimos (02-users.sh)
+├── mysql/init/                 Un fichero de tablas por servicio (01 a 07) y cuentas con permisos mínimos (08-users.sh)
 ├── nginx/                      Configuración de la pasarela
 ├── seed/                       Datos de demostración
 ├── frontend/                   Aplicación web (index.html, css/, js/)

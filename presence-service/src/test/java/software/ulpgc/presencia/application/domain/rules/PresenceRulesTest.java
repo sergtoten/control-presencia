@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -209,7 +210,7 @@ class PresenceRulesTest {
     }
 
     private static DayReport evaluate(List<ExpectedSlot> slots, List<Punch> punches, Instant now) {
-        return PresenceRules.evaluate("person", DAY, slots, punches, now, ZONE);
+        return PresenceRules.evaluate("person", DAY, Map.of(DAY, slots), punches, now, ZONE);
     }
 
     private static ExpectedSlot slot(String start, String end) {

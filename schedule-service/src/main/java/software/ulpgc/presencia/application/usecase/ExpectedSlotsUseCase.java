@@ -47,6 +47,11 @@ public class ExpectedSlotsUseCase implements UseCase {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> personId = PersonIdReader.from(input);
         Optional<LocalDate> date = DateReader.from(input);
+        return validateAndResolve(callerId, organizationId, personId, date);
+    }
+
+    private Output validateAndResolve(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> personId, Optional<LocalDate> date) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("personId", personId),

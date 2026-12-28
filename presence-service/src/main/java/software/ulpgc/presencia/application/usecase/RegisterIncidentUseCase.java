@@ -49,6 +49,12 @@ public class RegisterIncidentUseCase implements UseCase {
         Optional<LocalDate> date = DateReader.from(input);
         Optional<IncidentType> type = IncidentTypeReader.from(input);
         Optional<String> description = DescriptionReader.from(input);
+        return validateAndRegister(callerId, organizationId, personId, date, type, description);
+    }
+
+    private Output validateAndRegister(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> personId, Optional<LocalDate> date, Optional<IncidentType> type,
+            Optional<String> description) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("personId", personId),

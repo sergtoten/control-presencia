@@ -50,6 +50,11 @@ public class AddExceptionUseCase implements UseCase {
         Optional<Optional<String>> assigneeId = AssigneeIdReader.optionalFrom(input);
         Optional<LocalDate> date = DateReader.from(input);
         Optional<List<TimeSlot>> slots = SlotsReader.from(input, slotsDeserializer);
+        return validateAndAdd(callerId, organizationId, assigneeId, date, slots);
+    }
+
+    private Output validateAndAdd(Optional<String> callerId, Optional<String> organizationId,
+            Optional<Optional<String>> assigneeId, Optional<LocalDate> date, Optional<List<TimeSlot>> slots) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("assigneeId", assigneeId),

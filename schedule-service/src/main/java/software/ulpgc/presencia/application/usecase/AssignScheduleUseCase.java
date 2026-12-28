@@ -50,6 +50,11 @@ public class AssignScheduleUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> scheduleId = ScheduleIdReader.from(input);
+        return validateAndAssign(input, callerId, organizationId, scheduleId);
+    }
+
+    private Output validateAndAssign(Input input, Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> scheduleId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("scheduleId", scheduleId))

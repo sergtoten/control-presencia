@@ -38,6 +38,10 @@ public class GenerateClockCodeUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
+        return validateAndGenerate(callerId, organizationId);
+    }
+
+    private Output validateAndGenerate(Optional<String> callerId, Optional<String> organizationId) {
         return RequiredInput.check(callerId, RequiredInput.field("organizationId", organizationId))
                 .orElseGet(() -> ClockViolationOutput.guard(() -> generate(callerId.get(), organizationId.get())));
     }

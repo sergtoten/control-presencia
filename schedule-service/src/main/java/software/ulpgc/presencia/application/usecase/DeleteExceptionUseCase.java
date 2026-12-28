@@ -40,6 +40,11 @@ public class DeleteExceptionUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> exceptionId = ExceptionIdReader.from(input);
+        return validateAndDelete(callerId, organizationId, exceptionId);
+    }
+
+    private Output validateAndDelete(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> exceptionId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("exceptionId", exceptionId))

@@ -33,6 +33,10 @@ public class ListEmployeesUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
+        return validateAndList(callerId, organizationId);
+    }
+
+    private Output validateAndList(Optional<String> callerId, Optional<String> organizationId) {
         return RequiredInput.check(callerId, RequiredInput.field("organization id", organizationId))
                 .orElseGet(() -> EmployeeViolationOutput.guard(() ->
                         list(callerId.get(), organizationId.get())));

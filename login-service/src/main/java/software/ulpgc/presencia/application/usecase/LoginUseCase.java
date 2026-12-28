@@ -46,6 +46,10 @@ public class LoginUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> identifier = IdentifierReader.from(input);
         Optional<String> password = PasswordReader.from(input);
+        return validateAndLogin(identifier, password);
+    }
+
+    private Output validateAndLogin(Optional<String> identifier, Optional<String> password) {
         return RequiredInput.checkFields(
                         RequiredInput.field("identifier", identifier),
                         RequiredInput.field("password", password))

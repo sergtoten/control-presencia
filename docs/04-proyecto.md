@@ -15,7 +15,7 @@ Cada servicio es hexagonal por dentro y tiene su almacén/permisos propios. Orde
 | 6 | `presence-service` | Estado diario, retrasos, horas, desviación, incidencias; proyección perezosa e idempotente | `analytics-service` |
 | 7 | observer/listener en cada servicio + data lake (todo) + `analytics-service` (marts MySQL) (**obligatorio, lo pidió el profesor**) | `PresenceEvent` sellado (sesión de asistencia, sala, documento, archivo...) → log JSONL de solo añadir | `GameEvent` + data lake |
 
-Datos: una MySQL compartida con **usuarios de BD de permisos mínimos por servicio** (como `mysql/init/02-users.sh` de chess): `register` solo INSERT en `users`/`credentials`; `login` SELECT en ellas y SELECT/INSERT/DELETE en `sessions`. El rol vive en `memberships` (por organización), no en `users` ni en `sessions`. nginx delante con `auth_request` y cabecera `X-Person-Id` (+ rol). Frontends: fichaje→clock, administración→schedule/register, consulta→presence.
+Datos: una MySQL compartida con **usuarios de BD de permisos mínimos por servicio** (como `mysql/init/02-users.sh` de chess; aquí `08-users.sh`, con un fichero de tablas por servicio): `register` solo INSERT en `users`/`credentials`; `login` SELECT en ellas y SELECT/INSERT/DELETE en `sessions`. El rol vive en `memberships` (por organización), no en `users` ni en `sessions`. nginx delante con `auth_request` y cabecera `X-Person-Id` (+ rol). Frontends: fichaje→clock, administración→schedule/register, consulta→presence.
 
 ## Sistema (nivel 1: arquitectura de sistemas) — borrador anterior, a reescribir con los microservicios
 | Pieza | Papel |

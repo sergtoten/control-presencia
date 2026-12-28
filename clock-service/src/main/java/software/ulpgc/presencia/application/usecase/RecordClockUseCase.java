@@ -45,6 +45,11 @@ public class RecordClockUseCase implements UseCase {
         Optional<String> code = CodeReader.from(input);
         Optional<ClockType> type = ClockTypeReader.from(input);
         Optional<ClockOrigin> origin = ClockOriginReader.from(input);
+        return validateAndRecord(callerId, organizationId, code, type, origin);
+    }
+
+    private Output validateAndRecord(Optional<String> callerId, Optional<String> organizationId, Optional<String> code,
+            Optional<ClockType> type, Optional<ClockOrigin> origin) {
         return RequiredInput.check(
                 callerId, RequiredInput.field("organizationId", organizationId)
                         , RequiredInput.field("code", code)
@@ -64,18 +69,19 @@ public class RecordClockUseCase implements UseCase {
     }
 
     private Output saveAndRespond(String callerId, String organizationId, String code, ClockType type, ClockOrigin origin) {
-        Punch punch = validPunch(callerId, organizationId, code, type, origin);
-        punchStore.save(punch);
+        ClockAccessRules.validateMember(directory.roleOf(callerId, organizationId));
+        checkCode(organizationId, code, clock.now());
+        Punch punch = savePunch(callerId, organizationId, type, origin);
         publisher.publish(ClockEvents.recorded(punch));
         return UseCaseOutput.body(201, PunchView.of(punch));
     }
 
-    private Punch validPunch(String callerId, String organizationId, String code, ClockType type, ClockOrigin origin) {
-        ClockAccessRules.validateMember(directory.roleOf(callerId, organizationId));
-        Instant now = clock.now();
-        checkCode(organizationId, code, now);
+    // Reading the last punch and saving the new one cannot interleave, or two requests at once would both be accepted.
+    private synchronized Punch savePunch(String callerId, String organizationId, ClockType type, ClockOrigin origin) {
         ClockRules.validatePunch(punchStore.lastOf(organizationId, callerId), type);
-        return Punch.create(organizationId, callerId, type, now, origin);
+        Punch punch = Punch.create(organizationId, callerId, type, clock.now(), origin);
+        punchStore.save(punch);
+        return punch;
     }
 
     private void checkCode(String organizationId, String code, Instant now) {

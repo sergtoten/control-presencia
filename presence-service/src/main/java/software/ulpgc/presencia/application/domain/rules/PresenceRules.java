@@ -10,15 +10,18 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 
 public class PresenceRules {
 
     private PresenceRules() {
     }
 
-    public static DayReport evaluate(String personId, LocalDate date, List<ExpectedSlot> slots,
+    /** slotsByDay holds the slots of the date and of the days before and after it. */
+    public static DayReport evaluate(String personId, LocalDate date, Map<LocalDate, List<ExpectedSlot>> slotsByDay,
                                      List<Punch> punches, Instant now, ZoneId zone) {
-        Spans spans = Spans.of(punches, date, zone);
+        List<ExpectedSlot> slots = slotsByDay.getOrDefault(date, List.of());
+        Spans spans = Spans.of(punches, in -> EntryDay.of(in, slotsByDay, zone).equals(date));
         return new DayReport(personId, date,
                 statusOf(spans, slots, date, now, zone),
                 expectedHours(slots),

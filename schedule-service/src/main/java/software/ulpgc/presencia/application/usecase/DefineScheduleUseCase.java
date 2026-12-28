@@ -59,6 +59,11 @@ public class DefineScheduleUseCase implements UseCase {
         Optional<ScheduleType> type = ScheduleTypeReader.from(input);
         Optional<Set<DayOfWeek>> days = DaysReader.from(input, daysDeserializer);
         Optional<List<TimeSlot>> slots = SlotsReader.from(input, slotsDeserializer);
+        return validateAndDefine(callerId, organizationId, name, type, days, slots);
+    }
+
+    private Output validateAndDefine(Optional<String> callerId, Optional<String> organizationId, Optional<String> name,
+            Optional<ScheduleType> type, Optional<Set<DayOfWeek>> days, Optional<List<TimeSlot>> slots) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("name", name),

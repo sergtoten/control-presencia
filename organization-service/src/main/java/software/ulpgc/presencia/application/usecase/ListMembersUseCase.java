@@ -27,6 +27,10 @@ public class ListMembersUseCase implements UseCase {
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
+        return validateAndListMembers(callerId, organizationId);
+    }
+
+    private Output validateAndListMembers(Optional<String> callerId, Optional<String> organizationId) {
         return RequiredInput.check(callerId, RequiredInput.field("organization id", organizationId))
                 .orElseGet(() -> MembershipViolationOutput.guard(() ->
                         listMembers(callerId.get(), organizationId.get())));

@@ -40,6 +40,11 @@ public class DeleteAssignmentUseCase implements UseCase {
         Optional<String> callerId = CallerIdReader.from(input);
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> assignmentId = AssignmentIdReader.from(input);
+        return validateAndDelete(callerId, organizationId, assignmentId);
+    }
+
+    private Output validateAndDelete(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> assignmentId) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("assignmentId", assignmentId))

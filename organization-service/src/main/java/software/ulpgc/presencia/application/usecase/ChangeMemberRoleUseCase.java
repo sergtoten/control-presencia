@@ -40,6 +40,11 @@ public class ChangeMemberRoleUseCase implements UseCase {
         Optional<String> organizationId = OrganizationIdReader.from(input);
         Optional<String> memberId = MemberIdReader.from(input);
         Optional<Role> newRole = RoleReader.from(input);
+        return validateAndChangeRole(callerId, organizationId, memberId, newRole);
+    }
+
+    private Output validateAndChangeRole(Optional<String> callerId, Optional<String> organizationId,
+            Optional<String> memberId, Optional<Role> newRole) {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organization id", organizationId),
                         RequiredInput.field("member id", memberId),
