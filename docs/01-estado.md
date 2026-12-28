@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Refactor de `analytics-service` (28 dic, usuario con Claude):** auxiliares `MartRows` y `LakeLineParser`, un store por tabla con sus `*Rows`, y `AnalyticsViolationOutput`. 9 tests en verde; probado en una copia aislada (fichajes, resumen sin doble conteo, 403, 400 y 401).
+
 - **Diagramas por capas (28 dic, Claude a petición del usuario):** los diez `.drawio` con el estilo de chess-software; índice en `docs/diagrams/README.md`. Las imágenes las exporta el usuario.
 
 - **Código repetido (28 dic, Claude a petición del usuario):** dentro de los módulos solo había una repetición que mereciera quitarse (las tres llamadas HTTP de `presence-service`, ahora en `ServiceClient`). Entre servicios hay unas 800 líneas de clases idénticas (de unas 9.000). **Decidido por el usuario (28 dic):** se quedan duplicadas, sin módulo compartido, para que cada servicio sea independiente.

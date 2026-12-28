@@ -1,13 +1,13 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
-import software.ulpgc.presencia.application.domain.exception.AnalyticsRuleViolation;
 import software.ulpgc.presencia.application.domain.rules.AnalyticsAccessRules;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.persistence.AnalyticsStore;
 import software.ulpgc.presencia.application.usecase.input.DateReader;
 import software.ulpgc.presencia.application.usecase.input.UuidReader;
 import software.ulpgc.presencia.application.usecase.support.AnalyticsView;
+import software.ulpgc.presencia.application.usecase.support.AnalyticsViolationOutput;
 import software.ulpgc.presencia.application.usecase.support.RequiredInput;
 import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
@@ -43,16 +43,17 @@ public class GetAnalyticsUseCase implements UseCase {
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("from", from),
                         RequiredInput.field("to", to))
-                .orElseGet(() -> read(callerId.get(), organizationId.get(), from.get(), to.get()));
+                .orElseGet(() -> AnalyticsViolationOutput.guard(() ->
+                        read(callerId.get(), organizationId.get(), from.get(), to.get())));
     }
 
     private Output read(String callerId, String organizationId, LocalDate from, LocalDate to) {
         if (to.isBefore(from) || !to.isBefore(from.plusDays(MAX_DAYS))) return UseCaseOutput.badRequest("to");
-        try {
-            AnalyticsAccessRules.validateRead(directory.roleOf(callerId, organizationId));
-        } catch (AnalyticsRuleViolation violation) {
-            return UseCaseOutput.error(403, violation.getMessage());
-        }
+        AnalyticsAccessRules.validateRead(directory.roleOf(callerId, organizationId));
+        return output(organizationId, from, to);
+    }
+
+    private Output output(String organizationId, LocalDate from, LocalDate to) {
         projector.catchUp();
         return UseCaseOutput.body(200, AnalyticsView.of(
                 store.attendance(organizationId, from, to),

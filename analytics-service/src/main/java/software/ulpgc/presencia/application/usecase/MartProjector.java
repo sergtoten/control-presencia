@@ -7,7 +7,7 @@ import software.ulpgc.presencia.application.ports.persistence.AnalyticsStore;
 
 import java.util.Set;
 
-/** Brings the marts up to date with the lake. Each event counts once, however often this runs. */
+
 public class MartProjector {
 
     private final EventLog log;

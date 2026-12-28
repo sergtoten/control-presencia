@@ -5,7 +5,6 @@ import software.ulpgc.presencia.application.domain.exception.NotAllowedToRead;
 
 import java.util.Optional;
 
-/** The summaries show everybody, so only managers and admins read them. */
 public final class AnalyticsAccessRules {
 
     private AnalyticsAccessRules() {
