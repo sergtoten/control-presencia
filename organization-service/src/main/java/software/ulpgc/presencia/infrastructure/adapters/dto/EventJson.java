@@ -1,5 +1,7 @@
 package software.ulpgc.presencia.infrastructure.adapters.dto;
 
+import java.util.Map;
+
 public record EventJson(
         String eventId,
         String occurredAt,
@@ -7,9 +9,6 @@ public record EventJson(
         String type,
         String personId,
         String organizationId,
-        String memberId,
-        String role,
-        String oldRole,
-        String newRole
+        Map<String,String> data
 ) {
 }

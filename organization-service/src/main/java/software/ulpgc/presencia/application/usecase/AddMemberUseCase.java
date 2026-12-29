@@ -55,10 +55,16 @@ public class AddMemberUseCase implements UseCase {
     }
 
     private Output addMember(String callerId, String organizationId, String dni, Role role) {
-        Optional<String> personId = userDirectory.personIdOf(dni);
-        if (personId.isEmpty()) return UseCaseOutput.error(404, "person not found");
-        Membership newMember = Membership.create(personId.get(), organizationId, role, clock.now());
-        new MembershipRules(membershipStore.membersOf(organizationId)).validateAdd(callerId, newMember);
+        MembershipRules rules = new MembershipRules(membershipStore.membersOf(organizationId));
+        rules.validateAdmin(callerId);
+        return userDirectory.personIdOf(dni)
+                .map(personId -> addPerson(rules, callerId,
+                        Membership.create(personId, organizationId, role, clock.now())))
+                .orElseGet(() -> UseCaseOutput.error(404, "person not found"));
+    }
+
+    private Output addPerson(MembershipRules rules, String callerId, Membership newMember) {
+        rules.validateAdd(callerId, newMember);
         return saveAndRespond(callerId, newMember);
     }
 

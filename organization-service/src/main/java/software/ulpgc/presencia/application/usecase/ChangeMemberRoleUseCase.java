@@ -57,6 +57,10 @@ public class ChangeMemberRoleUseCase implements UseCase {
         List<Membership> memberships = membershipStore.membersOf(organizationId);
         Membership member = MembershipLookup.memberOrUnknown(memberships, memberId, organizationId, clock.now());
         new MembershipRules(memberships).validateChangeRole(callerId, member, newRole);
+        return applyRole(callerId, member, newRole);
+    }
+
+    private Output applyRole(String callerId, Membership member, Role newRole) {
         if (member.role() == newRole) return UseCaseOutput.body(200, MemberRoleView.of(member));
         return saveAndRespond(callerId, member, newRole);
     }

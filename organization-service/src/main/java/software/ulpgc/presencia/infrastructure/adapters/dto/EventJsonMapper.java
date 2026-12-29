@@ -6,6 +6,8 @@ import software.ulpgc.presencia.application.model.event.MemberRoleChanged;
 import software.ulpgc.presencia.application.model.event.OrganizationCreated;
 import software.ulpgc.presencia.application.model.event.OrganizationEvent;
 
+import java.util.Map;
+
 public final class EventJsonMapper {
 
     private static final String SOURCE = "organization-service";
@@ -14,16 +16,27 @@ public final class EventJsonMapper {
     }
 
     public static EventJson from(OrganizationEvent event) {
-        String at = event.occurredAt().toString();
         return switch (event) {
-            case OrganizationCreated e -> new EventJson(e.eventId(), at, SOURCE, "OrganizationCreated",
-                    e.personId(), e.organizationId(), null, null, null, null);
-            case MemberAdded e -> new EventJson(e.eventId(), at, SOURCE, "MemberAdded",
-                    e.personId(), e.organizationId(), e.memberId(), e.role().name(), null, null);
-            case MemberRoleChanged e -> new EventJson(e.eventId(), at, SOURCE, "MemberRoleChanged",
-                    e.personId(), e.organizationId(), e.memberId(), null, e.oldRole().name(), e.newRole().name());
-            case MemberRemoved e -> new EventJson(e.eventId(), at, SOURCE, "MemberRemoved",
-                    e.personId(), e.organizationId(), e.memberId(), null, null, null);
+            case OrganizationCreated e -> json(e, "OrganizationCreated", Map.of());
+            case MemberAdded e -> json(e, "MemberAdded", added(e));
+            case MemberRoleChanged e -> json(e, "MemberRoleChanged",  roleChanged(e));
+            case MemberRemoved e -> json(e, "MemberRemoved", Map.of("memberId", e.memberId()));
         };
     }
+
+    private static EventJson json(OrganizationEvent event, String type, Map<String,String> data) {
+        String at = event.occurredAt().toString();
+        return new EventJson(event.eventId(), at, SOURCE, type,
+                event.personId(), event.organizationId(), data);
+    }
+
+    private static Map<String,String> added(MemberAdded event) {
+        return  Map.of("memberId", event.memberId(),"role", event.role().name());
+    }
+
+    private static Map<String,String> roleChanged(MemberRoleChanged event) {
+        return  Map.of("memberId", event.memberId(),"oldRole",
+                event.oldRole().name(), "newRole", event.newRole().name());
+    }
+
 }

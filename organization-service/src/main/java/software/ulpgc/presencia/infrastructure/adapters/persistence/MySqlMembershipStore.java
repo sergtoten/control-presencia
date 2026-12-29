@@ -1,16 +1,15 @@
 package software.ulpgc.presencia.infrastructure.adapters.persistence;
 
 import software.ulpgc.presencia.application.model.Membership;
-import software.ulpgc.presencia.application.model.Role;
 import software.ulpgc.presencia.application.ports.persistence.MembershipStore;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.MembershipRows;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,11 +48,7 @@ public class MySqlMembershipStore implements MembershipStore {
     @Override
     public synchronized void save(Membership membership) {
         Sql.execute(() -> {
-            save.setString(1, membership.personId());
-            save.setString(2, membership.organizationId());
-            save.setString(3, membership.role().name());
-            save.setTimestamp(4, Timestamp.from(membership.joinedAt()));
-            save.executeUpdate();
+            MembershipRows.write(save, membership);
         });
     }
 
@@ -63,7 +58,7 @@ public class MySqlMembershipStore implements MembershipStore {
             find.setString(1, personId);
             find.setString(2, organizationId);
             try (ResultSet resultSet = find.executeQuery()) {
-                return resultSet.next() ? Optional.of(toMembership(resultSet)) : Optional.empty();
+                return resultSet.next() ? Optional.of(MembershipRows.toMembership(resultSet)) : Optional.empty();
             }
         });
     }
@@ -71,39 +66,17 @@ public class MySqlMembershipStore implements MembershipStore {
     @Override
     public synchronized void delete(String personId, String organizationId) {
         Sql.execute(() -> {
-            delete.setString(1, personId);
-            delete.setString(2, organizationId);
-            delete.executeUpdate();
+            MembershipRows.deleteBind(delete, personId, organizationId);
         });
     }
 
     @Override
     public synchronized List<Membership> membersOf(String organizationId) {
-        return listOf(byOrganization, organizationId);
+        return MembershipRows.listOf(byOrganization, organizationId);
     }
 
     @Override
     public synchronized List<Membership> membershipsOf(String personId) {
-        return listOf(byPerson, personId);
-    }
-
-    private List<Membership> listOf(PreparedStatement statement, String parameter) {
-        return Sql.query(() -> {
-            statement.setString(1, parameter);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                List<Membership> memberships = new ArrayList<>();
-                while (resultSet.next()) memberships.add(toMembership(resultSet));
-                return memberships;
-            }
-        });
-    }
-
-    private Membership toMembership(ResultSet resultSet) throws SQLException {
-        return new Membership(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                Role.valueOf(resultSet.getString(3)),
-                resultSet.getTimestamp(4).toInstant()
-        );
+        return MembershipRows.listOf(byPerson, personId);
     }
 }

@@ -2,13 +2,13 @@ package software.ulpgc.presencia.infrastructure.adapters.persistence;
 
 import software.ulpgc.presencia.application.model.Organization;
 import software.ulpgc.presencia.application.ports.persistence.OrganizationStore;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.OrganizationRows;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.Optional;
 
 public class MySqlOrganizationStore implements OrganizationStore {
@@ -34,7 +34,7 @@ public class MySqlOrganizationStore implements OrganizationStore {
     @Override
     public synchronized boolean save(Organization organization) {
         try {
-            insertOrganization(organization);
+            OrganizationRows.insertOrganization(insert, organization);
             return true;
         } catch (SQLException e) {
             if (e.getErrorCode() == DUPLICATE_ENTRY) return false;
@@ -44,30 +44,6 @@ public class MySqlOrganizationStore implements OrganizationStore {
 
     @Override
     public synchronized Optional<Organization> findById(String organizationId) {
-        try {
-            find.setString(1, organizationId);
-            try (ResultSet resultSet = find.executeQuery()) {
-                return resultSet.next() ? Optional.of(toOrganization(resultSet)) : Optional.empty();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private void insertOrganization(Organization organization) throws SQLException {
-        insert.setString(1, organization.organizationId());
-        insert.setString(2, organization.name());
-        insert.setString(3, organization.createdBy());
-        insert.setTimestamp(4, Timestamp.from(organization.createdAt()));
-        insert.executeUpdate();
-    }
-
-    private Organization toOrganization(ResultSet resultSet) throws SQLException {
-        return new Organization(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                resultSet.getString(3),
-                resultSet.getTimestamp(4).toInstant()
-        );
+        return Sql.query(() -> OrganizationRows.read(find, organizationId));
     }
 }

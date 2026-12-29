@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Refactor de `organization-service` (29 dic):** `MembershipGuard`, `persistence/support` (`Sql` y `*Rows`), datos propios de cada evento en `data` (como en `schedule`) y `AddMember` comprueba que quien pide es `ADMIN` antes de buscar el DNI. 96 tests en verde; rutas, base de datos y eventos probados en una copia aislada (borrada; el movimiento final de `Sql` solo con tests). Siguiente: `presence`.
+
 - **Refactor de `clock-service` (29 dic):** `EnumReader`, `RecordClockForm`, `ListPunchesForm` y métodos de los casos de uso renombrados; 30 tests en verde y rutas probadas en una copia aislada (borrada después). También `TextReader` en `register-service` (43 tests). Sigue el refactor por `organization`, `presence`, `schedule`, `clock-app` y frontend.
 
 - **Formularios en casos de uso (29 dic):** en los casos de uso con muchos campos, la entrada se agrupa en un record `XForm` en `usecase/input` (hecho en `employee`: `EmployeeForm`; 8 tests en verde). Los de pocos campos se quedan como están. Se descartaron una clase `Form` genérica y que los lectores lancen el error.

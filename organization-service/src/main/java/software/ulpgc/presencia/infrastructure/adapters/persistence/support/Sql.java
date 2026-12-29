@@ -1,21 +1,21 @@
-package software.ulpgc.presencia.infrastructure.adapters.persistence;
+package software.ulpgc.presencia.infrastructure.adapters.persistence.support;
 
 import java.sql.SQLException;
 
-final class Sql {
+public final class Sql {
 
-    interface Action {
+    public interface Action {
         void run() throws SQLException;
     }
 
-    interface Query<T> {
+    public interface Query<T> {
         T run() throws SQLException;
     }
 
     private Sql() {
     }
 
-    static void execute(Action action) {
+    public static void execute(Action action) {
         try {
             action.run();
         } catch (SQLException e) {
@@ -23,7 +23,7 @@ final class Sql {
         }
     }
 
-    static <T> T query(Query<T> query) {
+    public static <T> T query(Query<T> query) {
         try {
             return query.run();
         } catch (SQLException e) {
