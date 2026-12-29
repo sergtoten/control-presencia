@@ -49,17 +49,16 @@ public class GenerateClockCodeUseCase implements UseCase {
     private Output generate(String callerId, String organizationId) {
         Optional<String> role = directory.roleOf(callerId, organizationId);
         ClockAccessRules.validateGenerate(role);
-        return saveAndRespond(newCode(organizationId), callerId);
+        return saveUniqueAndRespond(newCode(organizationId), callerId);
     }
 
-    private ClockCode newCode(String organizationId) {
-        return ClockCode.create(generator.generateCode(), organizationId, clock.now());
-    }
-
-    private Output saveAndRespond(ClockCode code, String callerId) {
+    private Output saveUniqueAndRespond(ClockCode code, String callerId) {
         while (!store.save(code)) code = newCode(code.organizationId());
         publisher.publish(ClockEvents.codeGenerated(clock.now(), callerId, code));
         return UseCaseOutput.body(201, CodeView.of(code));
     }
 
+    private ClockCode newCode(String organizationId) {
+        return ClockCode.create(generator.generateCode(), organizationId, clock.now());
+    }
 }

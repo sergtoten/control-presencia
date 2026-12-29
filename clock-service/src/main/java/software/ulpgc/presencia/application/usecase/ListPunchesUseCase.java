@@ -5,9 +5,7 @@ import software.ulpgc.presencia.application.domain.rules.ClockAccessRules;
 import software.ulpgc.presencia.application.ports.directory.MembershipDirectory;
 import software.ulpgc.presencia.application.ports.persistence.PunchStore;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
-import software.ulpgc.presencia.application.usecase.input.DateReader;
-import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
-import software.ulpgc.presencia.application.usecase.input.PersonIdReader;
+import software.ulpgc.presencia.application.usecase.input.ListPunchesForm;
 import software.ulpgc.presencia.application.usecase.support.ClockViolationOutput;
 import software.ulpgc.presencia.application.usecase.support.PunchView;
 import software.ulpgc.presencia.application.usecase.support.RequiredInput;
@@ -31,34 +29,29 @@ public class ListPunchesUseCase implements UseCase {
     @Override
     public Output execute(Input input) {
         Optional<String> callerId = CallerIdReader.from(input);
-        Optional<String> organizationId = OrganizationIdReader.from(input);
-        Optional<String> personId = PersonIdReader.from(input);
-        Optional<LocalDate> from = DateReader.fromDate(input);
-        Optional<LocalDate> to = DateReader.toDate(input);
-        return validateAndList(callerId, organizationId, personId, from, to);
+        ListPunchesForm form = ListPunchesForm.from(input);
+        return validateAndList(callerId, form);
     }
 
-    private Output validateAndList(Optional<String> callerId, Optional<String> organizationId,
-            Optional<String> personId, Optional<LocalDate> from, Optional<LocalDate> to) {
-        return RequiredInput.check(callerId,
-                RequiredInput.field("organizationId", organizationId)
-                , RequiredInput.field("personId", personId)
-                , RequiredInput.field("from", from)
-                , RequiredInput.field("to", to)
-        ).orElseGet(() -> ClockViolationOutput.guard(() ->
-                listPunches(callerId.get(), organizationId.get(), personId.get(), from.get(), to.get())
-        ));
+    private Output validateAndList(Optional<String> callerId, ListPunchesForm form) {
+        return RequiredInput.check(callerId, form.fields())
+                .orElseGet(() -> ClockViolationOutput.guard(() -> listPunches(callerId.get(),
+                        form.organizationId().get(), form.personId().get(), form.from().get(), form.to().get())));
     }
 
     private Output listPunches(String callerId, String organizationId, String personId, LocalDate from, LocalDate to) {
         if (to.isBefore(from)) return UseCaseOutput.badRequest("to");
         ClockAccessRules.validateRead(directory.roleOf(callerId, organizationId), callerId, personId);
-        Instant start = from.atStartOfDay(ZONE).toInstant();
-        Instant end = to.plusDays(1).atStartOfDay(ZONE).toInstant();
-        return response(organizationId, personId, start, end);
+        return listPeriod(organizationId, personId, from, to);
     }
 
-    private Output response(String organizationId, String personId, Instant start, Instant end) {
+    private Output listPeriod(String organizationId, String personId, LocalDate from, LocalDate to) {
+        Instant start = from.atStartOfDay(ZONE).toInstant();
+        Instant end = to.plusDays(1).atStartOfDay(ZONE).toInstant();
+        return respondWithPunches(organizationId, personId, start, end);
+    }
+
+    private Output respondWithPunches(String organizationId, String personId, Instant start, Instant end) {
         return UseCaseOutput.body(200, punchStore.punchOf(organizationId, personId, start, end)
                 .stream().map(PunchView::of).toList());
     }

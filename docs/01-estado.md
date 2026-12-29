@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Refactor de `clock-service` (29 dic):** `EnumReader`, `RecordClockForm`, `ListPunchesForm` y métodos de los casos de uso renombrados; 30 tests en verde y rutas probadas en una copia aislada (borrada después). También `TextReader` en `register-service` (43 tests). Sigue el refactor por `organization`, `presence`, `schedule`, `clock-app` y frontend.
+
 - **Formularios en casos de uso (29 dic):** en los casos de uso con muchos campos, la entrada se agrupa en un record `XForm` en `usecase/input` (hecho en `employee`: `EmployeeForm`; 8 tests en verde). Los de pocos campos se quedan como están. Se descartaron una clase `Form` genérica y que los lectores lancen el error.
 
 - **Dónde quedó el refactor (28 dic):** hechos `register`, `login` y `analytics`. En `employee-service`: casos de uso revisados y `EmployeeSaver` (8 tests en verde). El 29 dic se probaron sus rutas con el sistema arrancado en una copia aislada (borrada después): respuestas 200, 400, 401, 403, 404 y 409 como se esperaba. Después: `clock`, `organization`, `presence`, `schedule`, `clock-app` y frontend.

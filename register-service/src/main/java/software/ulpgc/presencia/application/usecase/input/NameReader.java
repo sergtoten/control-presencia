@@ -12,13 +12,6 @@ public final class NameReader {
     private static final Pattern NAME_FORMAT = Pattern.compile("\\p{L}[\\p{L} .'-]*");
 
     public static Optional<String> from(UseCase.Input input) {
-        String name = normalize(input.get(NAME));
-        return name != null && name.length() <= MAX_LENGTH && NAME_FORMAT.matcher(name).matches()
-                ? Optional.of(name)
-                : Optional.empty();
-    }
-
-    private static String normalize(String raw) {
-        return raw == null ? null : raw.trim();
+        return TextReader.from(input, NAME, MAX_LENGTH, NAME_FORMAT);
     }
 }

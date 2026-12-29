@@ -10,12 +10,6 @@ public final class ClockTypeReader {
     static final String TYPE = "type";
 
     public static Optional<ClockType> from(UseCase.Input input) {
-        String raw = input.get(TYPE);
-        if (raw == null) return Optional.empty();
-        try {
-            return Optional.of(ClockType.valueOf(raw.trim().toUpperCase()));
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
+        return EnumReader.from(input, TYPE, ClockType.class);
     }
 }

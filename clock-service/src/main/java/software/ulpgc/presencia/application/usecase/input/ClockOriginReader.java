@@ -10,12 +10,6 @@ public final class ClockOriginReader {
     static final String ORIGIN = "origin";
 
     public static Optional<ClockOrigin> from(UseCase.Input input) {
-        String raw = input.get(ORIGIN);
-        if (raw == null) return Optional.empty();
-        try {
-            return Optional.of(ClockOrigin.valueOf(raw.trim().toUpperCase()));
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
+        return EnumReader.from(input, ORIGIN, ClockOrigin.class);
     }
 }
