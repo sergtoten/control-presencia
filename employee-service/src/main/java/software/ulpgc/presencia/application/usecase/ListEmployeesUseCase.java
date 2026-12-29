@@ -44,12 +44,12 @@ public class ListEmployeesUseCase implements UseCase {
 
     private Output list(String callerId, String organizationId) {
         List<Member> members = memberships.membersOf(organizationId);
-        Optional<Role> callerRole = role(callerId, members);
+        Optional<Role> callerRole = roleAmong(callerId, members);
         EmployeeAccessRules.validateList(callerRole);
-        return output(members, callerId, organizationId,  callerRole);
+        return responseWith(members, callerId, organizationId,  callerRole);
     }
 
-    private Output output(List<Member> members, String callerId, String organizationId, Optional<Role> callerRole) {
+    private Output responseWith(List<Member> members, String callerId, String organizationId, Optional<Role> callerRole) {
         return UseCaseOutput.body(200, members.stream()
                 .map(member -> viewOf(callerId, callerRole.orElseThrow(), organizationId, member.personId()))
                 .toList());
@@ -61,7 +61,7 @@ public class ListEmployeesUseCase implements UseCase {
                 EmployeeAccessRules.canSeeDni(callerId, callerRole, personId));
     }
 
-    private Optional<Role> role(String callerId, List<Member> members) {
+    private Optional<Role> roleAmong(String callerId, List<Member> members) {
         return members.stream()
                 .filter(member -> member.personId().equals(callerId))
                 .map(Member::role)
