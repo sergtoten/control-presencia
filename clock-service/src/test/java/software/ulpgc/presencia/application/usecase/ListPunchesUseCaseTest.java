@@ -17,7 +17,7 @@ import static software.ulpgc.presencia.application.usecase.Doubles.*;
 class ListPunchesUseCaseTest {
 
     private final InMemoryPunches punches = new InMemoryPunches();
-    private final ListPunchesUseCase useCase = new ListPunchesUseCase(directory(), punches);
+    private final ListPunchesUseCase useCase = new ListPunchesUseCase(java.time.ZoneId.of("Atlantic/Canary"), directory(), punches);
 
     private void punched(String instant) {
         punches.save(Punch.create(ORG, EMPLOYEE, ClockType.IN, Instant.parse(instant), ClockOrigin.CODE));

@@ -1,6 +1,6 @@
 # 04 · Estructura del proyecto
 
-Repositorio: `control-presencia` (Java, arquitectura hexagonal). Rama principal = versión final evaluable. **Aún no existe código**: lo de abajo es la estructura objetivo propuesta, pendiente de confirmar.
+Repositorio: `control-presencia` (Java, arquitectura hexagonal). Rama principal = versión final evaluable. **Nota (29 dic 2026):** el proyecto ya está implementado y la referencia es el `README.md`; este documento conserva el plan inicial, así que las secciones que siguen a la de microservicios son borradores de entonces.
 
 ## DECIDIDO: microservicios (12 dic 2026; sustituye al "backend único" de abajo)
 Cada servicio es hexagonal por dentro y tiene su almacén/permisos propios. Orden de construcción:
@@ -58,7 +58,7 @@ Paquetes bajo `software.ulpgc.presence` (nombre a confirmar):
 - `.gitignore` para Java/IntelliJ; sin `target`, `out`, `build`, `bin`, `.class`, `.jar`, `.war`, `.zip`, `.exe`.
 - Sin rutas absolutas, credenciales ni datos personales reales.
 - Incluir `pom.xml`, `src`, `README.md`.
-- **No versionar** `docs/` ni `CLAUDE.md` (uso personal).
+- `docs/` y `CLAUDE.md` **sí se versionan** (lo pide el profesor), sin datos sensibles.
 
 ## Referencias locales
 - `AssistApp/myProject/assistProject` (módulos `employee-*`, `building-*`, `tracking-service`, `register-store`), `portero` y `register`: trabajos anteriores de la asignatura; posible referencia, no obligatoria.

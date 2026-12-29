@@ -9,6 +9,7 @@ import software.ulpgc.presencia.application.domain.exception.DuplicateScheduleNa
 import software.ulpgc.presencia.application.domain.exception.ExceptionNotFound;
 import software.ulpgc.presencia.application.domain.exception.InvalidSlots;
 import software.ulpgc.presencia.application.domain.exception.NotAMember;
+import software.ulpgc.presencia.application.domain.exception.NotAllowedToRead;
 import software.ulpgc.presencia.application.domain.exception.NotAnAdmin;
 import software.ulpgc.presencia.application.domain.exception.ScheduleNotFound;
 import software.ulpgc.presencia.application.domain.exception.ScheduleRuleViolation;
@@ -36,6 +37,7 @@ public final class ScheduleViolationOutput {
     private static int statusOf(ScheduleRuleViolation violation) {
         return switch (violation) {
             case NotAnAdmin e -> 403;
+            case NotAllowedToRead e -> 403;
             case NotAMember e -> 403;
             case AssigneeNotAMember e -> 404;
             case ScheduleNotFound e -> 404;

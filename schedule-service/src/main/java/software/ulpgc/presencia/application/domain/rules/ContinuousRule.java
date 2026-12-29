@@ -17,7 +17,7 @@ public class ContinuousRule implements ScheduleRule {
     @Override
     public void validateSlots(List<TimeSlot> slots, Set<DayOfWeek> days) {
         if (slots.size() != 1 || days.isEmpty()) throw new InvalidSlots();
-        if (slots.getFirst().start().equals(slots.getFirst().end())) throw new InvalidSlots();
+        if (slots.getFirst().isFullDay()) throw new InvalidSlots();
     }
 
     @Override
@@ -27,6 +27,7 @@ public class ContinuousRule implements ScheduleRule {
 
     @Override
     public List<TimeSlot> slotsOn(LocalDate date, Schedule schedule, Assignment assignment) {
+        if (!assignment.covers(date)) return List.of();
         return schedule.days().contains(date.getDayOfWeek()) ? schedule.slots() : List.of();
     }
 }

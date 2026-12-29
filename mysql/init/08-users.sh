@@ -10,7 +10,6 @@ CREATE USER 'login'@'%' IDENTIFIED BY '${LOGIN_DB_PASSWORD}';
 GRANT SELECT (id, dni, email) ON ${MYSQL_DATABASE}.users TO 'login'@'%';
 GRANT SELECT ON ${MYSQL_DATABASE}.credentials TO 'login'@'%';
 GRANT SELECT, INSERT, DELETE ON ${MYSQL_DATABASE}.sessions TO 'login'@'%';
-GRANT SELECT (user_id, organization_id, role) ON ${MYSQL_DATABASE}.memberships TO 'login'@'%';
 
 CREATE USER 'organization'@'%' IDENTIFIED BY '${ORGANIZATION_DB_PASSWORD}';
 GRANT SELECT, INSERT ON ${MYSQL_DATABASE}.organizations       TO 'organization'@'%';

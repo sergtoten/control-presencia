@@ -3,7 +3,6 @@ package software.ulpgc.presencia.application;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/** The code and the QR carry the same thing: six digits. */
 public final class ClockCodes {
 
     private static final Pattern FORMAT = Pattern.compile("[0-9]{6}");

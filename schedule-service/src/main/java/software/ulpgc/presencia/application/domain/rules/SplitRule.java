@@ -28,6 +28,7 @@ public class SplitRule implements ScheduleRule {
 
     @Override
     public List<TimeSlot> slotsOn(LocalDate date, Schedule schedule, Assignment assignment) {
+        if (!assignment.covers(date)) return List.of();
         return schedule.days().contains(date.getDayOfWeek()) ? schedule.slots() : List.of();
     }
 

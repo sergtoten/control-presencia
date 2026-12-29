@@ -1,6 +1,7 @@
 package software.ulpgc.presencia.application.model.assignment;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 public sealed interface Assignment permits PeriodAssignment, DayAssignment {
 
@@ -8,8 +9,13 @@ public sealed interface Assignment permits PeriodAssignment, DayAssignment {
     String organizationId();
     String personId();
     String scheduleId();
+    LocalDate from();
+    LocalDate to();
+    Optional<String> shift();
     boolean covers(LocalDate date);
 
-    boolean overlaps(LocalDate otherFrom, LocalDate otherTo);
+    default boolean overlaps(LocalDate otherFrom, LocalDate otherTo) {
+        return !from().isAfter(otherTo) && !to().isBefore(otherFrom);
+    }
 
 }

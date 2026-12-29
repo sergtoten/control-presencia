@@ -3,6 +3,7 @@ package software.ulpgc.presencia.application.domain.rules;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.presencia.application.domain.exception.AssigneeNotAMember;
 import software.ulpgc.presencia.application.domain.exception.NotAMember;
+import software.ulpgc.presencia.application.domain.exception.NotAllowedToRead;
 import software.ulpgc.presencia.application.domain.exception.NotAnAdmin;
 
 import java.util.Optional;
@@ -54,6 +55,6 @@ class ScheduleAccessRulesTest {
 
     @Test
     void anEmployeeCannotReadOthers() {
-        assertThatThrownBy(() -> ScheduleAccessRules.validateRead(EMPLOYEE, "p1", "p2")).isInstanceOf(NotAnAdmin.class);
+        assertThatThrownBy(() -> ScheduleAccessRules.validateRead(EMPLOYEE, "p1", "p2")).isInstanceOf(NotAllowedToRead.class);
     }
 }

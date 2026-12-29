@@ -6,7 +6,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Optional;
 
-/** Virtual camera: it looks at the screen where its window is, so moving the window changes what it sees. */
 public class ScreenCamera implements Camera {
 
     private final Window window;

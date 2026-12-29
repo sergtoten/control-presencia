@@ -1,6 +1,7 @@
 package software.ulpgc.presencia.application.model.assignment;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 public record DayAssignment(String assignmentId, String organizationId, String personId, String scheduleId, LocalDate date, String shiftName) implements Assignment {
@@ -15,7 +16,17 @@ public record DayAssignment(String assignmentId, String organizationId, String p
     }
 
     @Override
-    public boolean overlaps(LocalDate otherFrom, LocalDate otherTo) {
-        return !date().isAfter(otherTo) && !date().isBefore(otherFrom);
+    public LocalDate from() {
+        return date;
+    }
+
+    @Override
+    public LocalDate to() {
+        return date;
+    }
+
+    @Override
+    public Optional<String> shift() {
+        return Optional.ofNullable(shiftName);
     }
 }

@@ -46,7 +46,7 @@ public class Main {
         UseCase generateClockCode = new GenerateClockCodeUseCase(clock, directory, codes, generator, events);
         UseCase recordClock = new RecordClockUseCase(clock, directory, codes, punches, events);
         UseCase currentStatus = new CurrentStatusUseCase(directory, punches);
-        UseCase listPunches = new ListPunchesUseCase(directory, punches);
+        UseCase listPunches = new ListPunchesUseCase(settings.zone(), directory, punches);
 
         routes(config, generateClockCode, recordClock, currentStatus, listPunches, output);
     }

@@ -1,13 +1,13 @@
-package software.ulpgc.presencia.ui;
+package software.ulpgc.presencia.ui.support;
 
 import software.ulpgc.presencia.application.ServiceException;
 
-final class Messages {
+public final class Messages {
 
     private Messages() {
     }
 
-    static String of(Throwable error) {
+    public static String of(Throwable error) {
         if (!(error instanceof ServiceException rejected)) return "Algo ha fallado. Inténtalo de nuevo.";
         if (rejected.status() == 0) return "No se puede conectar con el servidor.";
         return switch (rejected.getMessage()) {

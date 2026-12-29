@@ -37,7 +37,7 @@ class MainTest {
                 new GenerateClockCodeUseCase(clock, directory(), codes, () -> "123456", events),
                 new RecordClockUseCase(clock, directory(), codes, punches, events),
                 new CurrentStatusUseCase(directory(), punches),
-                new ListPunchesUseCase(directory(), punches),
+                new ListPunchesUseCase(java.time.ZoneId.of("Atlantic/Canary"), directory(), punches),
                 Assembly.javalinOutput())).start(0);
     }
 

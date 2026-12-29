@@ -7,6 +7,7 @@ import software.ulpgc.presencia.application.domain.exception.AssignmentTypeMisma
 import software.ulpgc.presencia.application.domain.exception.DuplicateScheduleName;
 import software.ulpgc.presencia.application.domain.exception.InvalidSlots;
 import software.ulpgc.presencia.application.domain.exception.NotAMember;
+import software.ulpgc.presencia.application.domain.exception.NotAllowedToRead;
 import software.ulpgc.presencia.application.domain.exception.NotAnAdmin;
 import software.ulpgc.presencia.application.domain.exception.ScheduleNotFound;
 import software.ulpgc.presencia.application.domain.exception.ScheduleRuleViolation;
@@ -23,6 +24,7 @@ class ScheduleViolationOutputTest {
     void mapsEachViolationToItsStatus() {
         Map<ScheduleRuleViolation, Integer> expected = new LinkedHashMap<>();
         expected.put(new NotAnAdmin(), 403);
+        expected.put(new NotAllowedToRead(), 403);
         expected.put(new NotAMember(), 403);
         expected.put(new AssigneeNotAMember(), 404);
         expected.put(new ScheduleNotFound(), 404);

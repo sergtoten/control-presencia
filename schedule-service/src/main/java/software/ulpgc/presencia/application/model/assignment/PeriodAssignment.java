@@ -1,6 +1,7 @@
 package software.ulpgc.presencia.application.model.assignment;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 public record PeriodAssignment(String assignmentId, String organizationId, String personId, String scheduleId, LocalDate from, LocalDate to) implements Assignment {
@@ -15,7 +16,7 @@ public record PeriodAssignment(String assignmentId, String organizationId, Strin
     }
 
     @Override
-    public boolean overlaps(LocalDate otherFrom, LocalDate otherTo) {
-        return !from().isAfter(otherTo) && !to().isBefore(otherFrom);
+    public Optional<String> shift() {
+        return Optional.empty();
     }
 }

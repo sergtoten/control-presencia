@@ -8,7 +8,6 @@ import software.ulpgc.presencia.application.model.assignment.Assignment;
 import software.ulpgc.presencia.application.model.assignment.DayAssignment;
 
 import java.time.DayOfWeek;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +15,7 @@ import java.util.Set;
 public class OnCallRule implements ScheduleRule {
     @Override
     public void validateSlots(List<TimeSlot> slots, Set<DayOfWeek> days) {
-        if (slots.size() != 1 || !slots.getFirst().duration().equals(Duration.ofHours(24)) || !days.isEmpty()) throw new InvalidSlots();
+        if (slots.size() != 1 || !slots.getFirst().isFullDay() || !days.isEmpty()) throw new InvalidSlots();
     }
 
     @Override

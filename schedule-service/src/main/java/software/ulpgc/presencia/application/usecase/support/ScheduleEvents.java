@@ -1,6 +1,5 @@
 package software.ulpgc.presencia.application.usecase.support;
 
-import software.ulpgc.presencia.application.domain.rules.AssignmentRules;
 import software.ulpgc.presencia.application.model.Schedule;
 import software.ulpgc.presencia.application.model.ScheduleException;
 import software.ulpgc.presencia.application.model.assignment.Assignment;
@@ -25,10 +24,9 @@ public final class ScheduleEvents {
     }
 
     public static ScheduleEvent assigned(Instant now, String callerId, Assignment assignment) {
-        AssignmentRules.Range range = AssignmentRules.rangeOf(assignment);
         return new ScheduleAssigned(newId(), now, callerId, assignment.organizationId(),
                 assignment.assignmentId(), assignment.personId(), assignment.scheduleId(),
-                range.from(), range.to(), AssignmentRules.shiftOf(assignment));
+                assignment.from(), assignment.to(), assignment.shift());
     }
 
     public static ScheduleEvent exceptionAdded(Instant now, String callerId, ScheduleException exception) {

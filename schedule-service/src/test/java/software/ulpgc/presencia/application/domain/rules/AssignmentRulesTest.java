@@ -8,7 +8,6 @@ import software.ulpgc.presencia.application.model.assignment.PeriodAssignment;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -28,20 +27,22 @@ class AssignmentRulesTest {
     }
 
     @Test
-    void theRangeOfAPeriodIsItsOwn() {
-        assertThat(AssignmentRules.rangeOf(period(JAN_1, JAN_31))).isEqualTo(new AssignmentRules.Range(JAN_1, JAN_31));
+    void aPeriodGoesFromItsStartToItsEnd() {
+        assertThat(period(JAN_1, JAN_31).from()).isEqualTo(JAN_1);
+        assertThat(period(JAN_1, JAN_31).to()).isEqualTo(JAN_31);
     }
 
     @Test
-    void theRangeOfADayIsThatSingleDay() {
-        assertThat(AssignmentRules.rangeOf(day(JAN_1, "noche"))).isEqualTo(new AssignmentRules.Range(JAN_1, JAN_1));
+    void aDayStartsAndEndsOnThatSingleDay() {
+        assertThat(day(JAN_1, "noche").from()).isEqualTo(JAN_1);
+        assertThat(day(JAN_1, "noche").to()).isEqualTo(JAN_1);
     }
 
     @Test
     void onlyDayAssignmentsHaveAShift() {
-        assertThat(AssignmentRules.shiftOf(day(JAN_1, "noche"))).contains("noche");
-        assertThat(AssignmentRules.shiftOf(day(JAN_1, null))).isEmpty();
-        assertThat(AssignmentRules.shiftOf(period(JAN_1, JAN_31))).isEqualTo(Optional.empty());
+        assertThat(day(JAN_1, "noche").shift()).contains("noche");
+        assertThat(day(JAN_1, null).shift()).isEmpty();
+        assertThat(period(JAN_1, JAN_31).shift()).isEmpty();
     }
 
     @Test

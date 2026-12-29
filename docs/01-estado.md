@@ -53,7 +53,9 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
-- **Refactor, dónde quedó (29 dic):** hechos `register`, `login`, `analytics`, `employee`, `clock`, `organization` y `presence`. Quedan `schedule` y `clock-app`. El frontend no se refactoriza (decisión del usuario).
+- **Arreglos tras la revisión completa (29 dic, Claude a petición del usuario):** `.gitignore` (`*.class`, `*.jar`), quitado el permiso de `login` sobre `memberships`, `403 Not allowed to read` al leer horarios ajenos, `TIME_ZONE` configurable también en `clock`, límite de trazabilidad y títulos de las capturas en el README, diagrama de `presence` (sin `findBy`) y nota en `04`. Tests de `clock` y `schedule` en verde y arranque desde copia limpia.
+
+- **Refactor, dónde quedó (29 dic):** hechos `register`, `login`, `analytics`, `employee`, `clock`, `organization`, `presence` y `schedule` (forms, stores con `Transaction` y `*Rows`, reglas; 162 tests). `clock-app` también (`HttpTransport`, `Responses` y la interfaz repartida en subpaquetes de `ui`). Queda confirmar y hacer commit. El frontend no se refactoriza (decisión del usuario).
 
 - **Refactor de `organization-service` (29 dic):** `MembershipGuard`, `persistence/support` (`Sql` y `*Rows`), datos propios de cada evento en `data` (como en `schedule`) y `AddMember` comprueba que quien pide es `ADMIN` antes de buscar el DNI. 96 tests en verde; rutas, base de datos y eventos probados en una copia aislada (borrada; el movimiento final de `Sql` solo con tests). Siguiente: `presence`.
 

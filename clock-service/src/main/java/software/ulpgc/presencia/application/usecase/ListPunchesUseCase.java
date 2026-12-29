@@ -17,11 +17,12 @@ import java.time.ZoneId;
 import java.util.Optional;
 
 public class ListPunchesUseCase implements UseCase {
-    private static final ZoneId ZONE = ZoneId.of("Atlantic/Canary");
+    private final ZoneId zone;
     private final MembershipDirectory directory;
     private final PunchStore punchStore;
 
-    public ListPunchesUseCase(MembershipDirectory directory, PunchStore punchStore) {
+    public ListPunchesUseCase(ZoneId zone, MembershipDirectory directory, PunchStore punchStore) {
+        this.zone = zone;
         this.directory = directory;
         this.punchStore = punchStore;
     }
@@ -46,8 +47,8 @@ public class ListPunchesUseCase implements UseCase {
     }
 
     private Output listPeriod(String organizationId, String personId, LocalDate from, LocalDate to) {
-        Instant start = from.atStartOfDay(ZONE).toInstant();
-        Instant end = to.plusDays(1).atStartOfDay(ZONE).toInstant();
+        Instant start = from.atStartOfDay(zone).toInstant();
+        Instant end = to.plusDays(1).atStartOfDay(zone).toInstant();
         return respondWithPunches(organizationId, personId, start, end);
     }
 
