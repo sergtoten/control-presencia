@@ -14,6 +14,7 @@ public final class SlotsReader {
     static final String SLOTS = "slots";
     static final int MAX_SLOTS = 50;
     static final int MAX_NAME_LENGTH = 50;
+
     public static Optional<List<TimeSlot>> from(UseCase.Input input, Deserializer<List<SlotEntry>> deserializer) {
         String raw = input.get(SLOTS);
         if (raw == null) return Optional.empty();

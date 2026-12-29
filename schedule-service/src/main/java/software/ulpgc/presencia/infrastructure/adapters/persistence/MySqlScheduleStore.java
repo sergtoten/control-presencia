@@ -1,9 +1,8 @@
 package software.ulpgc.presencia.infrastructure.adapters.persistence;
 
 import software.ulpgc.presencia.application.model.Schedule;
-import software.ulpgc.presencia.application.model.ScheduleType;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleStore;
-import software.ulpgc.presencia.infrastructure.adapters.persistence.support.SlotsJson;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.ScheduleRows;
 import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
 
 import java.sql.Connection;
@@ -11,7 +10,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +41,7 @@ public class MySqlScheduleStore implements ScheduleStore {
     @Override
     public synchronized boolean save(Schedule schedule, String createdBy) {
         try {
-            insertSchedule(schedule, createdBy);
+            ScheduleRows.insert(insert, schedule, createdBy);
             return true;
         } catch (SQLException e) {
             if (e.getErrorCode() == DUPLICATE_ENTRY) return false;
@@ -56,7 +54,7 @@ public class MySqlScheduleStore implements ScheduleStore {
         return Sql.query(() -> {
             find.setString(1, scheduleId);
             try (ResultSet resultSet = find.executeQuery()) {
-                return resultSet.next() ? Optional.of(toSchedule(resultSet)) : Optional.empty();
+                return resultSet.next() ? Optional.of(ScheduleRows.toSchedule(resultSet)) : Optional.empty();
             }
         });
     }
@@ -66,32 +64,8 @@ public class MySqlScheduleStore implements ScheduleStore {
         return Sql.query(() -> {
             byOrganization.setString(1, organizationId);
             try (ResultSet resultSet = byOrganization.executeQuery()) {
-                List<Schedule> schedules = new ArrayList<>();
-                while (resultSet.next()) schedules.add(toSchedule(resultSet));
-                return schedules;
+                return ScheduleRows.all(resultSet);
             }
         });
-    }
-
-    private void insertSchedule(Schedule schedule, String createdBy) throws SQLException {
-        insert.setString(1, schedule.scheduleId());
-        insert.setString(2, schedule.name());
-        insert.setString(3, schedule.organizationId());
-        insert.setString(4, schedule.type().name());
-        insert.setString(5, SlotsJson.toJson(schedule.slots()));
-        insert.setString(6, SlotsJson.daysToJson(schedule.days()));
-        insert.setString(7, createdBy);
-        insert.executeUpdate();
-    }
-
-    private Schedule toSchedule(ResultSet resultSet) throws SQLException {
-        return new Schedule(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                resultSet.getString(3),
-                ScheduleType.valueOf(resultSet.getString(4)),
-                SlotsJson.slotsFrom(resultSet.getString(5)),
-                SlotsJson.daysFrom(resultSet.getString(6))
-        );
     }
 }

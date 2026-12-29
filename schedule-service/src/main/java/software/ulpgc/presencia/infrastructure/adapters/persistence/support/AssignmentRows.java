@@ -4,6 +4,8 @@ import software.ulpgc.presencia.application.model.assignment.Assignment;
 import software.ulpgc.presencia.application.model.assignment.DayAssignment;
 import software.ulpgc.presencia.application.model.assignment.PeriodAssignment;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -55,5 +57,18 @@ public final class AssignmentRows {
         statement.setDate(6, Date.valueOf(day.date()));
         statement.setDate(7, Date.valueOf(day.date()));
         statement.setString(8, day.shiftName());
+    }
+
+    public static void insert(PreparedStatement statement, Assignment assignment, String createdBy)
+            throws SQLException {
+        bind(statement, assignment);
+        statement.setString(9, createdBy);
+        statement.executeUpdate();
+    }
+
+    public static List<Assignment> all(ResultSet rows) throws SQLException {
+        List<Assignment> assignments = new ArrayList<>();
+        while (rows.next()) assignments.add(toAssignment(rows));
+        return assignments;
     }
 }

@@ -2,7 +2,7 @@ package software.ulpgc.presencia.infrastructure.adapters.persistence;
 
 import software.ulpgc.presencia.application.model.ScheduleException;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleExceptionStore;
-import software.ulpgc.presencia.infrastructure.adapters.persistence.support.SlotsJson;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.ExceptionRows;
 import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
 
 import java.sql.Connection;
@@ -12,7 +12,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,15 +44,7 @@ public class MySqlScheduleExceptionStore implements ScheduleExceptionStore {
 
     @Override
     public synchronized void save(ScheduleException exception, String createdBy) {
-        Sql.execute(() -> {
-            insert.setString(1, exception.exceptionId());
-            insert.setString(2, exception.organizationId());
-            insert.setString(3, exception.personId().orElse(null));
-            insert.setDate(4, Date.valueOf(exception.date()));
-            insert.setString(5, SlotsJson.toJson(exception.slots()));
-            insert.setString(6, createdBy);
-            insert.executeUpdate();
-        });
+        Sql.execute(() -> ExceptionRows.insert(insert, exception, createdBy));
     }
 
     @Override
@@ -61,7 +52,7 @@ public class MySqlScheduleExceptionStore implements ScheduleExceptionStore {
         return Sql.query(() -> {
             find.setString(1, exceptionId);
             try (ResultSet resultSet = find.executeQuery()) {
-                return resultSet.next() ? Optional.of(toException(resultSet)) : Optional.empty();
+                return resultSet.next() ? Optional.of(ExceptionRows.toException(resultSet)) : Optional.empty();
             }
         });
     }
@@ -72,9 +63,7 @@ public class MySqlScheduleExceptionStore implements ScheduleExceptionStore {
             onDate.setString(1, organizationId);
             onDate.setDate(2, Date.valueOf(date));
             try (ResultSet resultSet = onDate.executeQuery()) {
-                List<ScheduleException> exceptions = new ArrayList<>();
-                while (resultSet.next()) exceptions.add(toException(resultSet));
-                return exceptions;
+                return ExceptionRows.all(resultSet);
             }
         });
     }
@@ -85,15 +74,5 @@ public class MySqlScheduleExceptionStore implements ScheduleExceptionStore {
             delete.setString(1, exceptionId);
             delete.executeUpdate();
         });
-    }
-
-    private ScheduleException toException(ResultSet resultSet) throws SQLException {
-        return new ScheduleException(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                Optional.ofNullable(resultSet.getString(3)),
-                resultSet.getDate(4).toLocalDate(),
-                SlotsJson.slotsFrom(resultSet.getString(5))
-        );
     }
 }

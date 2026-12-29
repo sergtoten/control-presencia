@@ -53,6 +53,8 @@ Al cerrar este chat el código está en git (último commit `4dd4548`); solo que
 
 ## Detectado en el código, pendiente de tu confirmación
 
+- **Refactor, dónde quedó (29 dic):** hechos `register`, `login`, `analytics`, `employee`, `clock`, `organization` y `presence`. Quedan `schedule` y `clock-app`. El frontend no se refactoriza (decisión del usuario).
+
 - **Refactor de `organization-service` (29 dic):** `MembershipGuard`, `persistence/support` (`Sql` y `*Rows`), datos propios de cada evento en `data` (como en `schedule`) y `AddMember` comprueba que quien pide es `ADMIN` antes de buscar el DNI. 96 tests en verde; rutas, base de datos y eventos probados en una copia aislada (borrada; el movimiento final de `Sql` solo con tests). Siguiente: `presence`.
 
 - **Refactor de `clock-service` (29 dic):** `EnumReader`, `RecordClockForm`, `ListPunchesForm` y métodos de los casos de uso renombrados; 30 tests en verde y rutas probadas en una copia aislada (borrada después). También `TextReader` en `register-service` (43 tests). Sigue el refactor por `organization`, `presence`, `schedule`, `clock-app` y frontend.

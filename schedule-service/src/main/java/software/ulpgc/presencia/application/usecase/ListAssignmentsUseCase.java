@@ -39,10 +39,10 @@ public class ListAssignmentsUseCase implements UseCase {
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("personId", personId))
                 .orElseGet(() -> ScheduleViolationOutput.guard(() ->
-                        list(callerId.get(), organizationId.get(), personId.get())));
+                        listAssignments(callerId.get(), organizationId.get(), personId.get())));
     }
 
-    private Output list(String callerId, String organizationId, String personId) {
+    private Output listAssignments(String callerId, String organizationId, String personId) {
         ScheduleAccessRules.validateRead(directory.roleOf(callerId, organizationId), callerId, personId);
         return UseCaseOutput.body(200, assignments.assignmentsOf(organizationId, personId).stream().map(AssignmentView::of).toList());
     }

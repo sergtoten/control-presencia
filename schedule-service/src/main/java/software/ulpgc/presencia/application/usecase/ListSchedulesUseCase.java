@@ -35,10 +35,10 @@ public class ListSchedulesUseCase implements UseCase {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId))
                 .orElseGet(() -> ScheduleViolationOutput.guard(() ->
-                        list(callerId.get(), organizationId.get())));
+                        listSchedules(callerId.get(), organizationId.get())));
     }
 
-    private Output list(String callerId, String organizationId) {
+    private Output listSchedules(String callerId, String organizationId) {
         ScheduleAccessRules.validateMember(directory.roleOf(callerId, organizationId));
         return UseCaseOutput.body(200, schedules.schedulesOf(organizationId).stream().map(ScheduleView::of).toList());
     }

@@ -7,8 +7,10 @@ import software.ulpgc.presencia.application.model.event.ScheduleAssigned;
 import software.ulpgc.presencia.application.model.event.ScheduleDefined;
 import software.ulpgc.presencia.application.model.event.ScheduleEvent;
 
-import java.util.LinkedHashMap;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public final class EventJsonMapper {
 
@@ -21,9 +23,11 @@ public final class EventJsonMapper {
         return switch (event) {
             case ScheduleDefined e -> json(e, "ScheduleDefined", defined(e));
             case ScheduleAssigned e -> json(e, "ScheduleAssigned", assigned(e));
-            case ExceptionAdded e -> json(e, "ExceptionAdded", added(e));
+            case ExceptionAdded e -> json(e, "ExceptionAdded",
+                    exception(e.exceptionId(), e.date(), e.assigneeId()));
             case AssignmentRemoved e -> json(e, "AssignmentRemoved", Map.of("assignmentId", e.assignmentId(), "assigneeId", e.assigneeId()));
-            case ExceptionRemoved e -> json(e, "ExceptionRemoved", removed(e));
+            case ExceptionRemoved e -> json(e, "ExceptionRemoved",
+                    exception(e.exceptionId(), e.date(), e.assigneeId()));
         };
     }
 
@@ -33,36 +37,23 @@ public final class EventJsonMapper {
     }
 
     private static Map<String, String> defined(ScheduleDefined event) {
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("scheduleId", event.scheduleId());
-        data.put("scheduleType", event.type().name());
-        return data;
+        return Map.of("scheduleId", event.scheduleId(), "scheduleType", event.type().name());
     }
 
     private static Map<String, String> assigned(ScheduleAssigned event) {
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("assignmentId", event.assignmentId());
-        data.put("assigneeId", event.assigneeId());
-        data.put("scheduleId", event.scheduleId());
-        data.put("from", event.from().toString());
-        data.put("to", event.to().toString());
+        Map<String, String> data = new HashMap<>(Map.of(
+                "assignmentId", event.assignmentId(),
+                "assigneeId", event.assigneeId(),
+                "scheduleId", event.scheduleId(),
+                "from", event.from().toString(),
+                "to", event.to().toString()));
         event.shiftName().ifPresent(shift -> data.put("shiftName", shift));
         return data;
     }
 
-    private static Map<String, String> added(ExceptionAdded event) {
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("exceptionId", event.exceptionId());
-        data.put("date", event.date().toString());
-        event.assigneeId().ifPresent(assignee -> data.put("assigneeId", assignee));
-        return data;
-    }
-
-    private static Map<String, String> removed(ExceptionRemoved event) {
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("exceptionId", event.exceptionId());
-        data.put("date", event.date().toString());
-        event.assigneeId().ifPresent(assignee -> data.put("assigneeId", assignee));
+    private static Map<String, String> exception(String exceptionId, LocalDate date, Optional<String> assigneeId) {
+        Map<String, String> data = new HashMap<>(Map.of("exceptionId", exceptionId, "date", date.toString()));
+        assigneeId.ifPresent(assignee -> data.put("assigneeId", assignee));
         return data;
     }
 }

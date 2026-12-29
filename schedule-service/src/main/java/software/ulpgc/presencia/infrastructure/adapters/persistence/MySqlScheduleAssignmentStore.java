@@ -4,13 +4,13 @@ import software.ulpgc.presencia.application.model.assignment.Assignment;
 import software.ulpgc.presencia.application.ports.persistence.ScheduleAssignmentStore;
 import software.ulpgc.presencia.infrastructure.adapters.persistence.support.AssignmentRows;
 import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Sql;
+import software.ulpgc.presencia.infrastructure.adapters.persistence.support.Transaction;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,16 +44,9 @@ public class MySqlScheduleAssignmentStore implements ScheduleAssignmentStore {
 
     @Override
     public synchronized void saveAll(List<Assignment> assignments, String createdBy) {
-        try {
-            connection.setAutoCommit(false);
-            for (Assignment assignment : assignments) insertAssignment(assignment, createdBy);
-            connection.commit();
-        } catch (SQLException e) {
-            rollback();
-            throw new RuntimeException(e);
-        } finally {
-            restoreAutoCommit();
-        }
+        Transaction.run(connection, () -> {
+            for (Assignment assignment : assignments) AssignmentRows.insert(insert, assignment, createdBy);
+        });
     }
 
     @Override
@@ -72,7 +65,7 @@ public class MySqlScheduleAssignmentStore implements ScheduleAssignmentStore {
             byPerson.setString(1, organizationId);
             byPerson.setString(2, personId);
             try (ResultSet resultSet = byPerson.executeQuery()) {
-                return toList(resultSet);
+                return AssignmentRows.all(resultSet);
             }
         });
     }
@@ -83,31 +76,5 @@ public class MySqlScheduleAssignmentStore implements ScheduleAssignmentStore {
             delete.setString(1, assignmentId);
             delete.executeUpdate();
         });
-    }
-
-    private void insertAssignment(Assignment assignment, String createdBy) throws SQLException {
-        AssignmentRows.bind(insert, assignment);
-        insert.setString(9, createdBy);
-        insert.executeUpdate();
-    }
-
-    private void rollback() {
-        try {
-            connection.rollback();
-        } catch (SQLException ignored) {
-        }
-    }
-
-    private void restoreAutoCommit() {
-        try {
-            connection.setAutoCommit(true);
-        } catch (SQLException ignored) {
-        }
-    }
-
-    private List<Assignment> toList(ResultSet resultSet) throws SQLException {
-        List<Assignment> assignments = new ArrayList<>();
-        while (resultSet.next()) assignments.add(AssignmentRows.toAssignment(resultSet));
-        return assignments;
     }
 }

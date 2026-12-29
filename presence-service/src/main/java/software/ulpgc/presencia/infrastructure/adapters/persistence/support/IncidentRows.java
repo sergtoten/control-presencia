@@ -11,7 +11,6 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public final class IncidentRows {
 
@@ -34,10 +33,6 @@ public final class IncidentRows {
         statement.setString(2, personId);
         statement.setDate(3, Date.valueOf(from));
         statement.setDate(4, Date.valueOf(to));
-    }
-
-    public static Optional<Incident> first(ResultSet rows) throws SQLException {
-        return rows.next() ? Optional.of(toIncident(rows)) : Optional.empty();
     }
 
     public static List<Incident> all(ResultSet rows) throws SQLException {

@@ -12,22 +12,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public class MySqlIncidentStore implements IncidentStore {
 
     private static final String INSERT_INCIDENT = "INSERT INTO incidents (id, organization_id, person_id, date, type, description, registered_by, registered_at) " +
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-    private static final String FIND_INCIDENT = "SELECT * FROM incidents WHERE id = ?";
-
     private static final String FIND_ALL_INCIDENTS =
             "SELECT * FROM incidents WHERE organization_id = ? AND person_id = ? AND date BETWEEN ? AND ? " +
             "ORDER BY date, registered_at";
 
-    private static final int DUPLICATE_KEY = 1062;
     private final PreparedStatement insert;
-    private final PreparedStatement findIncident;
     private final PreparedStatement findAllIncidents;
 
     public static MySqlIncidentStore create(String url, String dbUser, String dbPassword) throws SQLException {
@@ -36,30 +31,17 @@ public class MySqlIncidentStore implements IncidentStore {
 
     private MySqlIncidentStore(Connection connection) throws SQLException {
         insert = connection.prepareStatement(INSERT_INCIDENT);
-        findIncident = connection.prepareStatement(FIND_INCIDENT);
         findAllIncidents = connection.prepareStatement(FIND_ALL_INCIDENTS);
     }
 
     @Override
-    public synchronized boolean save(Incident incident) {
+    public synchronized void save(Incident incident) {
         try {
             IncidentRows.bind(insert, incident);
             insert.executeUpdate();
-            return true;
         } catch (SQLException e) {
-            if (e.getErrorCode() == DUPLICATE_KEY) return false;
             throw new RuntimeException(e);
         }
-    }
-
-    @Override
-    public synchronized Optional<Incident> findBy(String id) {
-        return Sql.query(() -> {
-            findIncident.setString(1, id);
-            try (ResultSet resultSet = findIncident.executeQuery()) {
-                return IncidentRows.first(resultSet);
-            }
-        });
     }
 
     @Override

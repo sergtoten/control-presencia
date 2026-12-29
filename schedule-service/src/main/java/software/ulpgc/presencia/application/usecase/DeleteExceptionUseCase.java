@@ -1,11 +1,6 @@
 package software.ulpgc.presencia.application.usecase;
 
 import software.ulpgc.presencia.application.UseCase;
-import software.ulpgc.presencia.application.usecase.support.RequiredInput;
-import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
-import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
-import software.ulpgc.presencia.application.usecase.support.ExceptionIdView;
-import software.ulpgc.presencia.application.usecase.support.ScheduleEvents;
 import software.ulpgc.presencia.application.domain.exception.ExceptionNotFound;
 import software.ulpgc.presencia.application.domain.rules.ScheduleAccessRules;
 import software.ulpgc.presencia.application.model.ScheduleException;
@@ -16,9 +11,13 @@ import software.ulpgc.presencia.application.ports.system.Clock;
 import software.ulpgc.presencia.application.usecase.input.CallerIdReader;
 import software.ulpgc.presencia.application.usecase.input.ExceptionIdReader;
 import software.ulpgc.presencia.application.usecase.input.OrganizationIdReader;
+import software.ulpgc.presencia.application.usecase.support.ExceptionIdView;
+import software.ulpgc.presencia.application.usecase.support.RequiredInput;
+import software.ulpgc.presencia.application.usecase.support.ScheduleEvents;
+import software.ulpgc.presencia.application.usecase.support.ScheduleViolationOutput;
+import software.ulpgc.presencia.application.usecase.support.UseCaseOutput;
 
 import java.util.Optional;
-
 
 public class DeleteExceptionUseCase implements UseCase {
 
@@ -49,16 +48,24 @@ public class DeleteExceptionUseCase implements UseCase {
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("exceptionId", exceptionId))
                 .orElseGet(() -> ScheduleViolationOutput.guard(() ->
-                        delete(callerId.get(), organizationId.get(), exceptionId.get())));
+                        deleteException(callerId.get(), organizationId.get(), exceptionId.get())));
     }
 
-    private Output delete(String callerId, String organizationId, String exceptionId) {
+    private Output deleteException(String callerId, String organizationId, String exceptionId) {
         ScheduleAccessRules.validateAdmin(directory.roleOf(callerId, organizationId));
-        ScheduleException exception = exceptions.findBy(exceptionId)
+        ScheduleException exception = findException(organizationId, exceptionId);
+        exceptions.delete(exceptionId);
+        return publishAndRespond(callerId, exception);
+    }
+
+    private ScheduleException findException(String organizationId, String exceptionId) {
+        return exceptions.findBy(exceptionId)
                 .filter(found -> found.organizationId().equals(organizationId))
                 .orElseThrow(ExceptionNotFound::new);
-        exceptions.delete(exceptionId);
+    }
+
+    private Output publishAndRespond(String callerId, ScheduleException exception) {
         publisher.publish(ScheduleEvents.exceptionRemoved(clock.now(), callerId, exception));
-        return UseCaseOutput.body(200, new ExceptionIdView(exceptionId));
+        return UseCaseOutput.body(200, new ExceptionIdView(exception.exceptionId()));
     }
 }

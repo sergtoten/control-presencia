@@ -16,7 +16,8 @@ public final class ExpectedSlotsRules {
 
     public static List<TimeSlot> resolve(String personId, LocalDate date, List<ScheduleException> exceptionsOnDate,
                                          List<Assignment> assignmentsOfPerson, Function<Assignment, List<TimeSlot>> scheduled) {
-        return exceptionOf(exceptionsOnDate, Optional.of(personId)).map(ScheduleException::slots)
+        return exceptionOf(exceptionsOnDate, Optional.of(personId))
+                .map(ScheduleException::slots)
                 .orElseGet(() -> resolveAssigned(date, exceptionsOnDate, assignmentsOfPerson, scheduled));
     }
 

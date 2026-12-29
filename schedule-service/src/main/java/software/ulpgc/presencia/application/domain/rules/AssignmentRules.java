@@ -29,6 +29,7 @@ public final class AssignmentRules {
 
     public static void validateNoOverlap(Assignment candidate, List<Assignment> others) {
         Range range = rangeOf(candidate);
-        if (others.stream().anyMatch(other -> other.overlaps(range.from(), range.to()))) throw new AssignmentOverlap();
+        if (others.stream().anyMatch(
+                other -> other.overlaps(range.from(), range.to()))) throw new AssignmentOverlap();
     }
 }

@@ -57,23 +57,23 @@ public class ExpectedSlotsUseCase implements UseCase {
                         RequiredInput.field("personId", personId),
                         RequiredInput.field("date", date))
                 .orElseGet(() -> ScheduleViolationOutput.guard(() ->
-                        expected(callerId.get(), organizationId.get(), personId.get(), date.get())));
+                        respondWithExpectedSlots(callerId.get(), organizationId.get(), personId.get(), date.get())));
     }
 
-    private Output expected(String callerId, String organizationId, String personId, LocalDate date) {
+    private Output respondWithExpectedSlots(String callerId, String organizationId, String personId, LocalDate date) {
         ScheduleAccessRules.validateRead(directory.roleOf(callerId, organizationId), callerId, personId);
-        List<TimeSlot> slots = slotsOn(organizationId, personId, date);
+        List<TimeSlot> slots = expectedSlotsOn(organizationId, personId, date);
         return UseCaseOutput.body(200, ExpectedSlotsView.of(personId, date, slots));
     }
 
-    private List<TimeSlot> slotsOn(String organizationId, String personId, LocalDate date) {
+    private List<TimeSlot> expectedSlotsOn(String organizationId, String personId, LocalDate date) {
         return ExpectedSlotsRules.resolve(personId, date,
                 exceptions.exceptionsOn(organizationId, date),
                 assignments.assignmentsOf(organizationId, personId),
-                assignment -> scheduledSlots(assignment, date));
+                assignment -> slotsFromSchedule(assignment, date));
     }
 
-    private List<TimeSlot> scheduledSlots(Assignment assignment, LocalDate date) {
+    private List<TimeSlot> slotsFromSchedule(Assignment assignment, LocalDate date) {
         Schedule schedule = schedules.findBy(assignment.scheduleId()).orElseThrow(ScheduleNotFound::new);
         return ScheduleRules.of(schedule.type()).slotsOn(date, schedule, assignment);
     }

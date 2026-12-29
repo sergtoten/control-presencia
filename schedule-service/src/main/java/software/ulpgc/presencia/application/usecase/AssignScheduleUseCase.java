@@ -36,7 +36,7 @@ public class AssignScheduleUseCase implements UseCase {
 
     public AssignScheduleUseCase(Clock clock, MembershipDirectory directory, ScheduleStore schedules,
                                  ScheduleAssignmentStore assignments, EventPublisher publisher,
-            Deserializer<List<AssignmentEntry>> assignmentsDeserializer) {
+                                 Deserializer<List<AssignmentEntry>> assignmentsDeserializer) {
         this.assignmentsDeserializer = assignmentsDeserializer;
         this.directory = directory;
         this.assignments = assignments;
@@ -58,17 +58,17 @@ public class AssignScheduleUseCase implements UseCase {
         return RequiredInput.check(callerId,
                         RequiredInput.field("organizationId", organizationId),
                         RequiredInput.field("scheduleId", scheduleId))
-                .orElseGet(() -> readAssignments(input, callerId.get(), organizationId.get(), scheduleId.get()));
+                .orElseGet(() -> readAndAssign(input, callerId.get(), organizationId.get(), scheduleId.get()));
     }
 
-    private Output readAssignments(Input input, String callerId, String organizationId, String scheduleId) {
+    private Output readAndAssign(Input input, String callerId, String organizationId, String scheduleId) {
         Optional<List<Assignment>> requested = AssignmentsReader.from(input, organizationId, scheduleId, assignmentsDeserializer);
         return RequiredInput.checkFields(RequiredInput.field("assignments", requested))
                 .orElseGet(() -> ScheduleViolationOutput.guard(() ->
-                        assign(callerId, organizationId, scheduleId, requested.get())));
+                        assignSchedule(callerId, organizationId, scheduleId, requested.get())));
     }
 
-    private Output assign(String callerId, String organizationId, String scheduleId, List<Assignment> requested) {
+    private Output assignSchedule(String callerId, String organizationId, String scheduleId, List<Assignment> requested) {
         ScheduleAccessRules.validateAdmin(directory.roleOf(callerId, organizationId));
         checks.validate(organizationId, scheduleId, requested);
         return saveAndRespond(callerId, requested);
@@ -76,7 +76,16 @@ public class AssignScheduleUseCase implements UseCase {
 
     private Output saveAndRespond(String callerId, List<Assignment> requested) {
         assignments.saveAll(requested, callerId);
-        requested.forEach(assignment -> publisher.publish(ScheduleEvents.assigned(clock.now(), callerId, assignment)));
+        publishAssigned(callerId, requested);
+        return respondWithIds(requested);
+    }
+
+    private void publishAssigned(String callerId, List<Assignment> requested) {
+        requested.forEach(assignment ->
+                publisher.publish(ScheduleEvents.assigned(clock.now(), callerId, assignment)));
+    }
+
+    private Output respondWithIds(List<Assignment> requested) {
         return UseCaseOutput.body(201, new AssignmentIdsView(requested.stream().map(Assignment::assignmentId).toList()));
     }
 }
