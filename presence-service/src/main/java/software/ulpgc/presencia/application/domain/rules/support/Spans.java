@@ -1,4 +1,4 @@
-package software.ulpgc.presencia.application.domain.rules;
+package software.ulpgc.presencia.application.domain.rules.support;
 
 import software.ulpgc.presencia.application.model.ClockType;
 import software.ulpgc.presencia.application.model.Punch;
@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
-record Spans(List<Span> values) {
+public record Spans(List<Span> values) {
 
-    Spans {
+    public Spans {
         values = List.copyOf(values);
     }
 
@@ -43,7 +43,7 @@ record Spans(List<Span> values) {
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
-    List<Span> overlapping(Instant start, Instant end) {
+    public List<Span> overlapping(Instant start, Instant end) {
         return values.stream()
                 .filter(span -> span.in().isBefore(end))
                 .filter(span -> span.out().map(out -> out.isAfter(start)).orElse(true))

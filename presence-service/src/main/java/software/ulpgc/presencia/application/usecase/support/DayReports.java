@@ -32,11 +32,25 @@ public class DayReports {
 
     public List<DayReport> between(String callerId, String organizationId, String personId,
                                    LocalDate from, LocalDate to) {
-        List<Punch> punches = punchDirectory.punchOf(callerId, organizationId, personId,
+        List<Punch> punches = punchesAround(callerId, organizationId, personId, from, to);
+        Map<LocalDate, List<ExpectedSlot>> slots = slotsByDayAround(callerId, organizationId, personId, from, to);
+        return evaluateEachDay(personId, from, to, slots, punches);
+    }
+
+    private List<Punch> punchesAround(String callerId, String organizationId, String personId, LocalDate from, LocalDate to) {
+        return punchDirectory.punchOf(callerId, organizationId, personId,
                 from.minusDays(1), to.plusDays(1));
-        Map<LocalDate, List<ExpectedSlot>> slots = from.minusDays(1).datesUntil(to.plusDays(2))
+    }
+
+    private Map<LocalDate, List<ExpectedSlot>> slotsByDayAround(String callerId, String organizationId, String personId,
+                                                          LocalDate from, LocalDate to) {
+        return from.minusDays(1).datesUntil(to.plusDays(2))
                 .collect(Collectors.toMap(Function.identity(),
                         date -> slotsDirectory.slotsOf(callerId, organizationId, personId, date)));
+    }
+
+    private List<DayReport> evaluateEachDay(String personId, LocalDate from, LocalDate to,
+                                       Map<LocalDate, List<ExpectedSlot>> slots, List<Punch> punches) {
         Instant now = clock.now();
         return from.datesUntil(to.plusDays(1))
                 .map(date -> PresenceRules.evaluate(personId, date, slots, punches, now, zone))

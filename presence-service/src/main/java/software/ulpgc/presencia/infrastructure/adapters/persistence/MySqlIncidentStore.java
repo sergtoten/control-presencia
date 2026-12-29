@@ -26,7 +26,6 @@ public class MySqlIncidentStore implements IncidentStore {
             "ORDER BY date, registered_at";
 
     private static final int DUPLICATE_KEY = 1062;
-    private final Connection connection;
     private final PreparedStatement insert;
     private final PreparedStatement findIncident;
     private final PreparedStatement findAllIncidents;
@@ -36,7 +35,6 @@ public class MySqlIncidentStore implements IncidentStore {
     }
 
     private MySqlIncidentStore(Connection connection) throws SQLException {
-        this.connection = connection;
         insert = connection.prepareStatement(INSERT_INCIDENT);
         findIncident = connection.prepareStatement(FIND_INCIDENT);
         findAllIncidents = connection.prepareStatement(FIND_ALL_INCIDENTS);

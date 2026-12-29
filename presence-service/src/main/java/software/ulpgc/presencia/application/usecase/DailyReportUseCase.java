@@ -42,10 +42,10 @@ public class DailyReportUseCase implements UseCase {
                         RequiredInput.field("personId", personId),
                         RequiredInput.field("date", date))
                 .orElseGet(() -> PresenceViolationOutput.guard(() ->
-                        report(callerId.get(), organizationId.get(), personId.get(), date.get())));
+                        reportDay(callerId.get(), organizationId.get(), personId.get(), date.get())));
     }
 
-    private Output report(String callerId, String organizationId, String personId, LocalDate date) {
+    private Output reportDay(String callerId, String organizationId, String personId, LocalDate date) {
         PresenceAccessRules.validateRead(directory.roleOf(callerId, organizationId), callerId, personId);
         DayReport report = reports.between(callerId, organizationId, personId, date, date).getFirst();
         return UseCaseOutput.body(200, DayReportView.of(report));

@@ -7,8 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/** GET requests to another service, shared by the HTTP directories. */
-class ServiceClient {
+public class ServiceClient {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private final String service;
@@ -17,19 +16,19 @@ class ServiceClient {
             .connectTimeout(TIMEOUT)
             .build();
 
-    ServiceClient(String service) {
+    public ServiceClient(String service) {
         this.service = service;
     }
 
-    HttpResponse<String> get(String url) {
+    public HttpResponse<String> get(String url) {
         return send(request(url).build());
     }
 
-    HttpResponse<String> get(String url, String callerId) {
+    public HttpResponse<String> get(String url, String callerId) {
         return send(request(url).header("X-Person-Id", callerId).build());
     }
 
-    IllegalStateException unexpected(HttpResponse<String> response) {
+    public IllegalStateException unexpected(HttpResponse<String> response) {
         return new IllegalStateException(service + " answered " + response.statusCode());
     }
 
